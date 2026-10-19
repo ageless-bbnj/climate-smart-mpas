@@ -10,8 +10,8 @@ website:
   navbar:
     logo: assets/img/ageless_logo.png
     title: "Climate-Smart MPAs in the High Seas"
-    background: "#ffffff"
-    foreground: "#0f172a"
+    background: "#0f2942"
+    foreground: "#ffffff"
     right:
       - icon: globe
         text: "AGELESS Project"
