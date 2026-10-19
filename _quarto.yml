@@ -18,7 +18,7 @@ website:
         href: https://hifmb.de/research/projects/ageless-project/
       - icon: github
         text: "GitHub"
-        href: https://github.com/berndblasius/climate-smart-mpas
+        href: https://github.com/ageless-bbnj/climate-smart-mpas
 
 format:
   dashboard:
