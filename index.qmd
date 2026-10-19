@@ -1,0 +1,1065 @@
+---
+title: "Climate-Smart MPAs & High-Seas EBSAs"
+subtitle: "AGELESS Project — BBNJ Decision-Support Dashboard"
+format:
+  dashboard:
+    logo: assets/img/ageless_logo.png
+    orientation: rows
+    scrolling: false
+    theme: cosmo
+    css: styles.css
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+---
+
+# EBSA Map Explorer
+
+## {.sidebar width="335px"}
+
+```{=html}
+<div class="ageless-sidebar">
+  <div class="sidebar-section-title">1. Spatial Selection</div>
+  <div class="control-grid">
+    <div class="control-group">
+      <label for="region-select">Ocean region:</label>
+      <select id="region-select" class="control-select">
+        <option value="NEA" selected>North-East Atlantic (NEA)</option>
+        <option value="WC">Wider Caribbean &amp; Sargasso Sea (WC)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="ebsa-select">EBSA:</label>
+      <select id="ebsa-select" class="control-select">
+        <option value="NEA_14" data-region="NEA" selected>NEA_14 — Charlie-Gibbs &amp; Subpolar Front</option>
+        <option value="WC_13" data-region="WC">WC_13 — Sargasso Sea</option>
+        <option value="WC_20" data-region="WC">WC_20 — Wider Caribbean Pelagic Zone (Mockup)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="sidebar-section-title" style="margin-top:0.35rem;">2. Climate Scenario &amp; Projection</div>
+  <div class="control-grid">
+    <div class="control-group">
+      <label for="scenario-select">Future at Scenario:</label>
+      <select id="scenario-select" class="control-select">
+        <option value="ssp126">SSP1-2.6 (Low Emissions, ~2°C)</option>
+        <option value="ssp245">SSP2-4.5 (Intermediate Emissions)</option>
+        <option value="ssp370" selected>SSP3-7.0 (High Emissions, ~3–4°C)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="decade-slider">
+        <span>Decade beginning:</span>
+      </label>
+      <div class="slider-box">
+        <div class="slider-header">
+          <span id="decade-current-badge" class="decade-badge">2090</span>
+          <span class="decade-max-badge">2010 – 2100</span>
+        </div>
+        <input
+          type="range"
+          id="decade-slider"
+          class="decade-slider"
+          min="2010"
+          max="2100"
+          step="10"
+          value="2090"
+        />
+        <div class="slider-ticks" id="slider-ticks">
+          <span data-year="2010">2010</span>
+          <span data-year="2020">2020</span>
+          <span data-year="2030">2030</span>
+          <span data-year="2040">2040</span>
+          <span data-year="2050">2050</span>
+          <span data-year="2060">2060</span>
+          <span data-year="2070">2070</span>
+          <span data-year="2080">2080</span>
+          <span data-year="2090">2090</span>
+          <span data-year="2100">2100</span>
+        </div>
+        <div class="play-controls">
+          <button type="button" id="btn-play-decade" class="btn-ageless">
+            ▶ Animate Decades
+          </button>
+          <button type="button" id="btn-reset-view" class="btn-ageless">
+            ⟲ Reset Map View
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-section-title" style="margin-top:0.35rem;">3. Map Layers &amp; Tile Stream</div>
+  <div class="control-grid">
+    <div class="control-group">
+      <label for="opacity-slider">
+        <span>Habitat Layer Opacity:</span>
+        <span id="opacity-val" style="font-family:sans-serif;font-size:0.8rem;">88%</span>
+      </label>
+      <input
+        type="range"
+        id="opacity-slider"
+        class="decade-slider"
+        min="10"
+        max="100"
+        step="5"
+        value="88"
+      />
+    </div>
+
+    <div class="control-group" style="font-family:sans-serif;font-size:0.82rem;color:#caf0f8;gap:0.4rem;">
+      <label style="font-family:sans-serif;font-size:0.82rem;justify-content:flex-start;gap:0.45rem;cursor:pointer;">
+        <input type="checkbox" id="chk-ebsa-poly" checked />
+        Show Static EBSA Boundary (Red Polygon)
+      </label>
+      <label style="font-family:sans-serif;font-size:0.82rem;justify-content:flex-start;gap:0.45rem;cursor:pointer;">
+        <input type="checkbox" id="chk-centroid-shift" checked />
+        Show Core Habitat Shift (○ 2010 → ● Future)
+      </label>
+      <label style="font-family:sans-serif;font-size:0.82rem;justify-content:flex-start;gap:0.45rem;cursor:pointer;">
+        <input type="checkbox" id="chk-xyz-tiles" />
+        Enable External XYZ Tile Server Layer (16 GB)
+      </label>
+    </div>
+
+    <div class="tile-status-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Active XYZ Tile Endpoint:</strong>
+        <span id="tile-mode-pill" style="background:#0096c7;padding:1px 6px;border-radius:3px;font-size:0.66rem;">TOY SAMPLE MODE</span>
+      </div>
+      <code id="xyz-tile-url-preview" class="tile-url-code">
+        https://tiles.ageless-project.org/xyz/NEA_14/ssp370/2090/{z}/{x}/{y}.png
+      </code>
+      <div style="margin-top:0.35rem;font-size:0.7rem;color:#90e0ef;line-height:1.35;">
+        <strong>EBSA Category:</strong> <span id="sidebar-ebsa-cat">Category IV — Spatially Dynamic</span><br/>
+        <strong>BBNJ Implication:</strong> <span id="sidebar-bbnj-note">Dynamic corridor / adaptive boundary needed under high emissions.</span>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+## Row {height="15%"}
+
+```{=html}
+<div class="kpi-grid" style="width:100%;">
+  <div class="kpi-card">
+    <div class="kpi-label">Mean Habitat Suitability</div>
+    <div class="kpi-value" id="kpi-suitability">0.54 <span style="font-size:0.85rem;font-weight:600;color:#d62828;">(-23.9%)</span></div>
+    <div class="kpi-sub" id="kpi-suitability-sub">2010 Baseline: 0.71 → <span class="kpi-decade-lbl">2090</span> (<span class="kpi-ssp-lbl">SSP3-7.0</span>)</div>
+  </div>
+  <div class="kpi-card kpi-accent-warn">
+    <div class="kpi-label">Core Habitat Displacement</div>
+    <div class="kpi-value" id="kpi-distance">535 km <span style="font-size:0.85rem;font-weight:600;color:#e76f51;">NE Shift</span></div>
+    <div class="kpi-sub" id="kpi-distance-sub">Centroid shift from 2010 baseline to <span class="kpi-decade-lbl">2090</span></div>
+  </div>
+  <div class="kpi-card kpi-accent-teal">
+    <div class="kpi-label">High-Seas EBSAs Retaining &gt;50% Habitat (2100)</div>
+    <div class="kpi-value" id="kpi-global-retention">56.7% <span style="font-size:0.82rem;font-weight:600;color:#5c6b73;">(38 / 67 EBSAs)</span></div>
+    <div class="kpi-sub" id="kpi-global-retention-sub">94.0% (SSP1-2.6) · 77.6% (SSP2-4.5) · 56.7% (SSP3-7.0)</div>
+  </div>
+  <div class="kpi-card kpi-accent-danger">
+    <div class="kpi-label">Key Finding (Reddin et al., in review)</div>
+    <div class="kpi-value" style="font-size:1.08rem;line-height:1.25;">0 / 67 EBSAs Static</div>
+    <div class="kpi-sub">None sustain current habitat conditions across scenarios</div>
+  </div>
+</div>
+```
+
+## Row {.tabset height="85%"}
+
+### Interactive Leaflet Maps (2010 Baseline vs. Future Projection)
+
+```{=html}
+<div class="dual-map-grid">
+  <!-- Left Map Panel: 2010 Baseline -->
+  <div class="map-panel">
+    <div class="map-panel-header">
+      <span>2010 Baseline Habitat Suitability</span>
+      <span class="badge-scenario" id="left-map-badge">NEA_14 · 2010 Baseline</span>
+    </div>
+    <div id="map-baseline" class="leaflet-map-container"></div>
+  </div>
+
+  <!-- Right Map Panel: Future Projection controlled by Year Slider & SSP -->
+  <div class="map-panel">
+    <div class="map-panel-header">
+      <span id="right-map-title">2090 at SSP3-7.0</span>
+      <span class="badge-scenario" id="right-map-badge">NEA_14 · Decade 2090 · SSP3-7.0</span>
+    </div>
+    <div id="map-future" class="leaflet-map-container"></div>
+  </div>
+</div>
+```
+
+### Sample Map Figures (`sample_pics` Side-by-Side)
+
+```{=html}
+<div style="display:flex;flex-direction:column;gap:0.85rem;height:100%;overflow-y:auto;padding:0.25rem;">
+  <div style="background:#ffffff;border:1px solid #dbe4ee;border-radius:8px;padding:0.75rem 1rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+    <div>
+      <strong style="color:#040848;">Static Sample R Plots from <code>_private_data/sample_pics</code>:</strong>
+      <span style="font-size:0.86rem;color:#5c6b73;margin-left:0.4rem;">
+        Synchronized with Sidebar Controls (<span id="static-caption-state" style="font-weight:700;color:#05079B;">NEA_14 · 2090 · SSP3-7.0</span>)
+      </span>
+    </div>
+    <div style="display:flex;gap:0.45rem;">
+      <button type="button" class="btn-ageless" style="background:#05079B;color:#fff;" onclick="window.selectSamplePreset('NEA_14','ssp126')">NEA_14 (SSP1-2.6)</button>
+      <button type="button" class="btn-ageless" style="background:#05079B;color:#fff;" onclick="window.selectSamplePreset('NEA_14','ssp370')">NEA_14 (SSP3-7.0)</button>
+      <button type="button" class="btn-ageless" style="background:#05079B;color:#fff;" onclick="window.selectSamplePreset('WC_13','ssp126')">WC_13 (SSP1-2.6)</button>
+      <button type="button" class="btn-ageless" style="background:#05079B;color:#fff;" onclick="window.selectSamplePreset('WC_13','ssp370')">WC_13 (SSP3-7.0)</button>
+    </div>
+  </div>
+
+  <div class="dual-map-grid" style="min-height:420px;">
+    <div class="map-panel">
+      <div class="map-panel-header">
+        <span id="static-left-title">2010 Baseline (Reference Figure)</span>
+        <span class="badge-scenario" id="static-left-file">NEA_14modernimage.png</span>
+      </div>
+      <div style="padding:0.75rem;display:flex;align-items:center;justify-content:center;background:#fff;flex:1;">
+        <img id="static-img-left" src="assets/img/NEA_14modernimage.png" alt="Baseline Sample Map" style="max-height:440px;max-width:100%;object-fit:contain;" />
+      </div>
+    </div>
+
+    <div class="map-panel">
+      <div class="map-panel-header">
+        <span id="static-right-title">End of Century Projection (SSP3-7.0)</span>
+        <span class="badge-scenario" id="static-right-file">NEA_14end370image.png</span>
+      </div>
+      <div style="padding:0.75rem;display:flex;align-items:center;justify-content:center;background:#fff;flex:1;">
+        <img id="static-img-right" src="assets/img/NEA_14end370image.png" alt="Future Projection Sample Map" style="max-height:440px;max-width:100%;object-fit:contain;" />
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+### Temporal Trajectories (2010–2100)
+
+```{=html}
+<div style="display:grid;grid-template-columns:1.15fr 0.85fr;gap:1rem;height:100%;overflow-y:auto;padding:0.25rem;">
+  <div class="factsheet-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+    <div>
+      <h3>Interactive Decade Trajectory — Selected Decade: <span id="traj-decade-label" style="color:#0096c7;">2090</span></h3>
+      <p style="font-size:0.86rem;color:#475569;margin-bottom:0.6rem;">
+        Move the <strong>Decade beginning</strong> slider in the left sidebar (<code>2010</code>–<code>2100</code>) to inspect how mean habitat suitability inside static EBSA boundaries declines while the core habitat centroid shifts poleward/eastward across emission pathways.
+      </p>
+    </div>
+    <!-- Interactive SVG Trajectory Chart with live vertical decade marker -->
+    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:0.65rem;">
+      <svg id="interactive-traj-svg" viewBox="0 0 760 300" style="width:100%;height:auto;display:block;">
+        <!-- Panel A: Mean Habitat Suitability -->
+        <text x="55" y="24" font-weight="700" font-size="14" fill="#0f172a">(A) Mean Habitat Suitability (2010–2100)</text>
+        <line x1="55" y1="40" x2="55" y2="245" stroke="#334155" stroke-width="1.5"/>
+        <line x1="55" y1="245" x2="355" y2="245" stroke="#334155" stroke-width="1.5"/>
+        <!-- Y ticks Panel A: 0.4 to 0.8 -->
+        <text x="46" y="45" text-anchor="end" font-size="11" fill="#475569">0.80</text>
+        <text x="46" y="96" text-anchor="end" font-size="11" fill="#475569">0.70</text>
+        <text x="46" y="147" text-anchor="end" font-size="11" fill="#475569">0.60</text>
+        <text x="46" y="198" text-anchor="end" font-size="11" fill="#475569">0.50</text>
+        <text x="46" y="245" text-anchor="end" font-size="11" fill="#475569">0.40</text>
+        <!-- X ticks Panel A: 2010 to 2100 -->
+        <text x="55" y="264" text-anchor="middle" font-size="11" fill="#475569">2010</text>
+        <text x="155" y="264" text-anchor="middle" font-size="11" fill="#475569">2040</text>
+        <text x="255" y="264" text-anchor="middle" font-size="11" fill="#475569">2070</text>
+        <text x="355" y="264" text-anchor="middle" font-size="11" fill="#475569">2100</text>
+        <text x="205" y="286" text-anchor="middle" font-size="12" font-weight="600" fill="#1e293b">Decade</text>
+        <!-- Curves Panel A -->
+        <!-- SSP1-2.6 (green) -->
+        <polyline fill="none" stroke="#52b788" stroke-width="3.2" points="55,91 88,89 122,91 155,95 188,100 222,102 255,102 288,102 322,101 355,99"/>
+        <!-- SSP2-4.5 (blue) -->
+        <polyline fill="none" stroke="#0096c7" stroke-width="3.2" points="55,91 88,91 122,94 155,101 188,110 222,119 255,128 288,136 322,141 355,145"/>
+        <!-- SSP3-7.0 (black/crimson) -->
+        <polyline fill="none" stroke="#111827" stroke-width="3.2" points="55,91 88,90 122,94 155,103 188,117 222,133 255,151 288,170 322,188 355,204"/>
+        <!-- Dynamic Decade Vertical Line Panel A -->
+        <line id="svg-decade-line-a" x1="322" y1="40" x2="322" y2="245" stroke="#d62828" stroke-width="2.2" stroke-dasharray="5,4"/>
+        <circle id="svg-dot-a" cx="322" cy="188" r="5.5" fill="#d62828" stroke="#fff" stroke-width="1.5"/>
+
+        <!-- Panel B: Displacement Distance (km) -->
+        <text x="435" y="24" font-weight="700" font-size="14" fill="#0f172a">(B) Core Habitat Shift Distance (km)</text>
+        <line x1="435" y1="40" x2="435" y2="245" stroke="#334155" stroke-width="1.5"/>
+        <line x1="435" y1="245" x2="735" y2="245" stroke="#334155" stroke-width="1.5"/>
+        <!-- Y ticks Panel B: 0 to 800 km -->
+        <text x="426" y="45" text-anchor="end" font-size="11" fill="#475569">800</text>
+        <text x="426" y="96" text-anchor="end" font-size="11" fill="#475569">600</text>
+        <text x="426" y="147" text-anchor="end" font-size="11" fill="#475569">400</text>
+        <text x="426" y="198" text-anchor="end" font-size="11" fill="#475569">200</text>
+        <text x="426" y="245" text-anchor="end" font-size="11" fill="#475569">0</text>
+        <!-- X ticks Panel B -->
+        <text x="435" y="264" text-anchor="middle" font-size="11" fill="#475569">2010</text>
+        <text x="535" y="264" text-anchor="middle" font-size="11" fill="#475569">2040</text>
+        <text x="635" y="264" text-anchor="middle" font-size="11" fill="#475569">2070</text>
+        <text x="735" y="264" text-anchor="middle" font-size="11" fill="#475569">2100</text>
+        <text x="585" y="286" text-anchor="middle" font-size="12" font-weight="600" fill="#1e293b">Decade</text>
+        <!-- Curves Panel B -->
+        <!-- SSP1-2.6 -->
+        <polyline fill="none" stroke="#52b788" stroke-width="3.2" points="435,245 468,225 502,206 535,195 568,189 602,184 635,183 668,183 702,184 735,187"/>
+        <!-- SSP2-4.5 -->
+        <polyline fill="none" stroke="#0096c7" stroke-width="3.2" points="435,245 468,224 502,204 535,188 568,171 602,159 635,150 668,142 702,136 735,131"/>
+        <!-- SSP3-7.0 -->
+        <polyline fill="none" stroke="#111827" stroke-width="3.2" points="435,245 468,224 502,204 535,182 568,160 602,141 635,124 668,105 702,86 735,68"/>
+        <!-- Dynamic Decade Vertical Line Panel B -->
+        <line id="svg-decade-line-b" x1="702" y1="40" x2="702" y2="245" stroke="#d62828" stroke-width="2.2" stroke-dasharray="5,4"/>
+        <circle id="svg-dot-b" cx="702" cy="86" r="5.5" fill="#d62828" stroke="#fff" stroke-width="1.5"/>
+
+        <!-- Legend -->
+        <rect x="448" y="48" width="125" height="62" rx="5" fill="rgba(255,255,255,0.9)" stroke="#cbd5e1"/>
+        <line x1="456" y1="62" x2="482" y2="62" stroke="#52b788" stroke-width="3"/>
+        <text x="490" y="66" font-size="11" font-weight="600" fill="#1e293b">SSP1-2.6</text>
+        <line x1="456" y1="80" x2="482" y2="80" stroke="#0096c7" stroke-width="3"/>
+        <text x="490" y="84" font-size="11" font-weight="600" fill="#1e293b">SSP2-4.5</text>
+        <line x1="456" y1="98" x2="482" y2="98" stroke="#111827" stroke-width="3"/>
+        <text x="490" y="102" font-size="11" font-weight="600" fill="#1e293b">SSP3-7.0</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="factsheet-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+    <div>
+      <h3>Publication Figure (Reddin et al., in review)</h3>
+      <p style="font-size:0.84rem;color:#475569;">
+        Ensemble projections across 67 high-seas and transboundary EBSAs showing multi-decadal habitat suitability loss (A), core habitat displacement distance in km (B), and global spatial risk under SSP3-7.0 (C).
+      </p>
+    </div>
+    <img src="assets/img/trajectory_suitability_distance.png" alt="Decade trajectories" style="width:100%;max-height:210px;object-fit:contain;border:1px solid #e2e8f0;border-radius:6px;background:#fff;padding:4px;" />
+    <img src="assets/img/global_ssp370_ebsa_change.png" alt="Global SSP3-7.0 EBSA change" style="width:100%;max-height:195px;object-fit:contain;border:1px solid #e2e8f0;border-radius:6px;background:#fff;padding:4px;margin-top:0.5rem;" />
+  </div>
+</div>
+```
+
+# BBNJ Fact Sheet & Background
+
+## Row {height="100%"}
+
+```{=html}
+<div style="overflow-y:auto;height:100%;padding:0.4rem 0.6rem;">
+  <!-- Hero Banner from BBO Fact Sheet 1 (AGELESS Version) -->
+  <div class="factsheet-hero">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
+      <div style="max-width:780px;">
+        <div style="text-transform:uppercase;letter-spacing:1.4px;font-size:0.78rem;color:#90e0ef;font-weight:700;margin-bottom:0.35rem;">
+          Biodiversity of the Blue Ocean (BBO) Research Program · AGELESS Fact Sheet
+        </div>
+        <h1 style="margin:0 0 0.45rem 0;font-size:1.75rem;font-weight:800;">
+          Dynamic Approaches Enrich Marine Protection Under Climate Change
+        </h1>
+        <div style="font-size:1.05rem;color:#caf0f8;font-weight:500;">
+          Implications for the UN High Seas Treaty (BBNJ Agreement) &amp; Area-Based Management Tools (ABMTs)
+        </div>
+      </div>
+      <img src="assets/img/ageless_logo.png" alt="AGELESS Logo" style="height:84px;width:84px;border-radius:12px;border:2px solid rgba(255,255,255,0.5);" />
+    </div>
+
+    <div class="stat-highlight-row" style="margin-top:1.25rem;margin-bottom:0.2rem;">
+      <div class="stat-pill">
+        <span class="big-num">85%</span>
+        of marine areas may undergo substantial biodiversity change by 2100 (medium emissions)<sup>5</sup>
+      </div>
+      <div class="stat-pill">
+        <span class="big-num">43%</span>
+        of high-seas EBSAs lose &gt;50% of their original habitat by 2100 (high emissions)<sup>3</sup>
+      </div>
+      <div class="stat-pill">
+        <span class="big-num">0 / 67</span>
+        analysed high-seas EBSAs sustain their current habitat conditions across scenarios<sup>3</sup>
+      </div>
+      <div class="stat-pill">
+        <span class="big-num">4.7%</span>
+        of climate actions in existing MPA management plans directly address biodiversity protection<sup>10</sup>
+      </div>
+    </div>
+  </div>
+
+  <!-- Key Narrative Cards from Fact Sheet -->
+  <div class="factsheet-grid">
+    <div class="factsheet-card">
+      <h3>Why This Matters Now</h3>
+      <p style="font-size:0.92rem;line-height:1.55;">
+        <strong>Climate change has become a key threat to marine biodiversity</strong> because it changes where species can exist, how ecosystems reorganise, and limits whether existing protection measures remain ecologically effective over time.<sup>1,2</sup>
+      </p>
+      <p style="font-size:0.92rem;line-height:1.55;">
+        <strong>BBO &amp; AGELESS scientists<sup>3</sup> show how climate change alters habitat conditions</strong> in Ecologically or Biologically Significant Marine Areas (<strong>EBSAs</strong>), which are likely first candidates for protection in the high seas under the <strong>BBNJ Agreement</strong>.<sup>4</sup> Marine biodiversity redistribution due to climate change is a global phenomenon rather than a site-specific exception.<sup>5</sup>
+      </p>
+      <ul style="font-size:0.88rem;line-height:1.5;color:#1e293b;padding-left:1.2rem;">
+        <li><strong>Changing ocean temperatures</strong> impact and move marine biodiversity, which will continue for at least a century.</li>
+        <li><strong>Static protection</strong> of marine biodiversity can alleviate some impacts, but <strong>dynamic, climate-smart area-based management tools (ABMTs)</strong> significantly increase the chance of protection success in many areas.</li>
+        <li><strong>No spatial protection measure reduces the need for climate mitigation</strong> — they slow habitat loss and ecological displacement.</li>
+      </ul>
+    </div>
+
+    <div class="factsheet-card">
+      <h3>What Climate Change is Doing to Biodiversity</h3>
+      <p style="font-size:0.92rem;line-height:1.55;">
+        Marine species and communities can <strong>acclimate</strong>, <strong>move</strong>, or <strong>decline</strong> in response to environmental changes, and <strong>biodiversity responses often lag behind climate-driven changes</strong>.<sup>1,2</sup>
+      </p>
+      <p style="font-size:0.92rem;line-height:1.55;">
+        Long-term, palaeoecological, and contemporary evidence indicates spatially variable change, species loss and gain across latitudes, <strong>delayed species responses (lag phases)</strong>, and unequal extinction risk — meaning <strong>short observational records may underestimate the scale of biodiversity restructuring</strong>.<sup>6,7</sup>
+      </p>
+      <div style="background:#f0f6fb;border-left:4px solid #05079B;padding:0.75rem 0.9rem;border-radius:4px;font-size:0.88rem;margin-top:0.75rem;">
+        <strong>High-Seas EBSAs Assessment (Reddin et al., in review):</strong><br/>
+        Scientists assessed <strong>67 high-seas and transboundary EBSAs</strong> and found that the stability of habitat conditions declines sharply with rising emissions. By 2100:
+        <ul style="margin:0.35rem 0 0 0;padding-left:1.2rem;">
+          <li><strong>94.0%</strong> retain at least half of their original habitat conditions under <strong>low emissions (SSP1-2.6)</strong></li>
+          <li><strong>77.6%</strong> do so under <strong>medium emissions (SSP2-4.5)</strong></li>
+          <li>Only <strong>56.7%</strong> do so under <strong>high emissions (SSP3-7.0)</strong></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Figures Section from Fact Sheet & PowerPoint -->
+  <div class="factsheet-grid">
+    <div class="factsheet-card">
+      <h3>Figure 1: Global Biodiversity Turnover &amp; High-Seas EBSA Risk by 2100</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;align-items:center;">
+        <img src="assets/img/global_turnover_rcp.png" alt="Global species turnover RCP2.6, 4.5, 8.5" style="width:100%;border-radius:6px;border:1px solid #e2e8f0;" />
+        <div>
+          <img src="assets/img/global_ssp370_ebsa_change.png" alt="SSP 3-7.0 EBSA habitat change" style="width:100%;border-radius:6px;border:1px solid #e2e8f0;margin-bottom:0.5rem;" />
+          <img src="assets/img/ebsa_categories_global.png" alt="Dunn et al. 2025 EBSA Categories" style="width:100%;border-radius:6px;border:1px solid #e2e8f0;" />
+        </div>
+      </div>
+      <p style="font-size:0.8rem;color:#475569;margin-top:0.6rem;margin-bottom:0;">
+        <strong>Figure 1.</strong> Projected climate-driven biodiversity change in marine species composition (left; Hodapp et al. 2023<sup>5</sup>) and high-seas EBSAs by 2100 (top right; Reddin et al.<sup>3</sup>), alongside global EBSA categories I–IV (bottom right; Dunn et al. 2025). Darker reds/purples indicate greater change from baseline habitat conditions.
+      </p>
+    </div>
+
+    <div class="factsheet-card">
+      <h3>Figure 2: Implications for Protection &amp; Climate-Smart ABMTs</h3>
+      <p style="font-size:0.9rem;line-height:1.5;">
+        <strong>Climate mitigation and biodiversity protection cannot be treated separately.</strong><sup>9</sup> Higher emissions increase the mismatch between fixed protected areas and the biodiversity they were designed to conserve. For <strong>BBNJ implementation</strong>, climate change should be built into <strong>protection design, review, and monitoring</strong> from the start, with emphasis on <strong>climate-smart</strong> and, where appropriate, <strong>dynamic</strong> approaches (Fig. 2). Protection afforded by larger EBSAs is generally more climate-resilient.<sup>3</sup>
+      </p>
+      <img src="assets/img/climate_smart_abmt_examples.png" alt="Climate-smart ABMT examples (Lotze 2021)" style="width:100%;max-height:270px;object-fit:contain;border-radius:6px;border:1px solid #e2e8f0;background:#f4f9fd;padding:0.4rem;" />
+      <p style="font-size:0.8rem;color:#475569;margin-top:0.5rem;margin-bottom:0;">
+        <strong>Figure 2.</strong> Climate-smart area-based management tool (ABMT) examples; abbreviations: <strong>MPA</strong> = Marine Protected Area, <strong>MZ</strong> = Mobile Zones, <strong>SS</strong> = Stepping Stone; adapted from Lotze (2021)<sup>8</sup>.
+      </p>
+    </div>
+  </div>
+
+  <!-- References & Contact Card -->
+  <div class="factsheet-card">
+    <h3>References &amp; Scientific Contact</h3>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:1.25rem;">
+      <ol style="font-size:0.8rem;line-height:1.55;color:#334155;margin:0;padding-left:1.2rem;">
+        <li><strong>Hillebrand H, et al. (2026).</strong> Towards a Broader Perspective on Marine Biodiversity Change. <em>Marine Biodiversity</em> 56(1): 1. <a href="https://doi.org/10.1007/s12526-025-01587-0" target="_blank">doi:10.1007/s12526-025-01587-0</a></li>
+        <li><strong>Pinsky ML, et al. (2025).</strong> Warming and cooling catalyse widespread temporal turnover in biodiversity. <em>Nature</em> 638, 995–999. <a href="https://doi.org/10.1038/s41586-024-08456-z" target="_blank">doi:10.1038/s41586-024-08456-z</a></li>
+        <li><strong>Reddin CJ, et al. (in review).</strong> Climate change will displace habitats prioritised for marine protected areas in the high seas. <em>Nature Communications</em>.</li>
+        <li><strong>CBD (2026).</strong> Ecologically or Biologically Significant Marine Areas (EBSAs). Convention on Biological Diversity. <a href="https://www.cbd.int/ebsa/" target="_blank">https://www.cbd.int/ebsa/</a></li>
+        <li><strong>Hodapp D, et al. (2023).</strong> Climate change disrupts core habitats of marine species. <em>Global Change Biology</em> 29(12), 3304–3317. <a href="https://doi.org/10.1111/gcb.16612" target="_blank">doi:10.1111/gcb.16612</a></li>
+        <li><strong>Strack T, et al. (2024).</strong> Coherent response of zoo- and phytoplankton assemblages to global warming since the Last Glacial Maximum. <em>Global Ecology and Biogeography</em> 33, e13841.</li>
+        <li><strong>Lewandowska AM, et al. (2020).</strong> Scale dependence of temporal biodiversity change in modern and fossil marine plankton. <em>Global Ecology and Biogeography</em> 29: 1008–1019.</li>
+        <li><strong>Lotze H (2021).</strong> Marine biodiversity conservation. <em>Current Biology</em> 31, R1190–R1195.</li>
+        <li><strong>Pörtner HO, et al. (2023).</strong> Overcoming the coupled climate and biodiversity crises and their societal impacts. <em>Science</em> 380, eabl4881.</li>
+      </ol>
+      <div style="background:#f8fafc;border:1px solid #dbe4ee;border-radius:8px;padding:1rem;">
+        <h4 style="margin:0 0 0.4rem 0;color:#05079B;font-size:0.95rem;">Contact &amp; Project Info</h4>
+        <p style="font-size:0.85rem;margin:0 0 0.6rem 0;line-height:1.45;">
+          <strong>Dr. Jan-Claas Dajka</strong><br/>
+          BBO Outreach Coordinator (HIFMB)<br/>
+          <a href="mailto:jan-claas.dajka@hifmb.de">jan-claas.dajka@hifmb.de</a>
+        </p>
+        <p style="font-size:0.82rem;margin:0;color:#475569;line-height:1.45;">
+          <strong>AGELESS Project:</strong><br/>
+          Adaptive Governance of Ecological Conservation in High-Seas Marine Protected Areas (<a href="https://hifmb.de/research/projects/ageless-project/" target="_blank">HIFMB Oldenburg</a>).
+        </p>
+      </div>
+    </div>
+
+    <div class="logo-strip">
+      <img src="assets/img/ageless_logo.png" alt="AGELESS" />
+      <img src="assets/img/fona_logo.png" alt="FONA Research for Sustainability" />
+      <img src="assets/img/bmftr_funding_logo.jpg" alt="Federal Ministry of Research, Technology and Space" />
+      <img src="assets/img/un_ocean_decade_logo.png" alt="UN Ocean Decade" />
+    </div>
+  </div>
+</div>
+```
+
+# Architecture & XYZ Tile Pipeline
+
+## Row {height="100%"}
+
+```{=html}
+<div style="overflow-y:auto;height:100%;padding:0.5rem;">
+  <div class="factsheet-grid">
+    <div class="factsheet-card">
+      <h3>Decoupled Static Frontend + External XYZ Map-Tile Architecture</h3>
+      <p style="font-size:0.9rem;line-height:1.55;">
+        The full precomputed spatial dataset (~16 GB of high-resolution habitat suitability rasters across 67 high-seas EBSAs, 3 SSP scenarios, and 10 decades <code>2010–2100</code>) is decoupled from the static GitHub Pages frontend:
+      </p>
+      <ol style="font-size:0.88rem;line-height:1.6;">
+        <li><strong>Frontend Hosting (GitHub Pages):</strong> Quarto compiles <code>index.qmd</code> into a lightweight static HTML bundle in <code>docs/index.html</code> (&lt; 15 MB including sample assets).</li>
+        <li><strong>Tile Pyramid Storage (External Cloud / Zenodo / S3 / University Server):</strong> Raster GeoTIFFs are pre-tiled into standard Web Mercator (<code>EPSG:3857</code>) XYZ pyramids:
+          <pre style="background:#0f172a;color:#38bdf8;padding:0.65rem;border-radius:6px;font-size:0.78rem;margin-top:0.4rem;">https://tiles.ageless-project.org/xyz/{ebsa}/{scenario}/{decade}/{z}/{x}/{y}.png</pre>
+        </li>
+        <li><strong>Reactive Decade Slider Binding:</strong> When the user drags the <code>#decade-slider</code> (<code>2010</code>–<code>2100</code>) or selects an EBSA/SSP scenario, Leaflet dynamically updates the tile URL via <code>xyzFutureLayer.setUrl(resolvedUrl)</code> without reloading the page.</li>
+      </ol>
+    </div>
+
+    <div class="factsheet-card">
+      <h3>Leaflet Tile-Switching Controller (Production Hook)</h3>
+      <p style="font-size:0.88rem;color:#475569;">
+        The dashboard already includes the active controller below. Toggle <strong>"Enable External XYZ Tile Server Layer (16 GB)"</strong> in the sidebar once the external tile server URL is live:
+      </p>
+      <pre style="background:#0f172a;color:#e2e8f0;padding:0.85rem;border-radius:6px;font-size:0.78rem;overflow-x:auto;"><code>// Dynamic XYZ URL construction driven by Sidebar Controls &amp; Year Slider
+function buildTileUrl(ebsaId, scenarioId, decadeYear) {
+  const baseUrl = window.AGELESS_TILE_SERVER || "https://tiles.ageless-project.org/xyz";
+  return `${baseUrl}/${ebsaId}/${scenarioId}/${decadeYear}/{z}/{x}/{y}.png`;
+}
+
+// Triggered whenever #decade-slider, #ebsa-select, or #scenario-select changes
+function updateLeafletTileLayer(ebsaId, scenarioId, decadeYear) {
+  const newUrl = buildTileUrl(ebsaId, scenarioId, decadeYear);
+  if (xyzFutureLayer) {
+    xyzFutureLayer.setUrl(newUrl);
+  }
+}</code></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// AGELESS Interactive Leaflet & Year-Slider Controller
+// ============================================================================
+(function() {
+  const EBSA_CONFIG = {
+    NEA_14: {
+      id: "NEA_14",
+      region: "NEA",
+      name: "NEA_14 — Charlie-Gibbs & Subpolar Front",
+      category: "Category IV — Spatially Dynamic",
+      bbnjNote: "High northeastward displacement under SSP3-7.0 requires dynamic corridor or adaptive boundary buffer.",
+      center: [48.5, -34.0],
+      zoom: 3,
+      bounds: [[17.57, -82.42], [76.38, 10.24]],
+      polygon: [
+        [54.0, -42.0],
+        [54.0, -30.0],
+        [44.2, -30.0],
+        [40.1, -42.0]
+      ],
+      centroid2010: [48.0, -27.5],
+      centroid2100: {
+        ssp126: [50.2, -24.0],
+        ssp245: [52.4, -20.5],
+        ssp370: [54.8, -16.8]
+      },
+      overlays: {
+        modern: "assets/img/NEA_14modern_mercator.png",
+        ssp126: "assets/img/NEA_14end126_mercator.png",
+        ssp245: "assets/img/NEA_14end126_mercator.png",
+        ssp370: "assets/img/NEA_14end370_mercator.png"
+      },
+      staticImgs: {
+        modern: "assets/img/NEA_14modernimage.png",
+        ssp126: "assets/img/NEA_14end126image.png",
+        ssp245: "assets/img/NEA_14end126image.png",
+        ssp370: "assets/img/NEA_14end370image.png"
+      },
+      suitability2010: 0.71,
+      suitability2100: { ssp126: 0.69, ssp245: 0.61, ssp370: 0.51 },
+      distance2100: { ssp126: 225, ssp245: 420, ssp370: 610 }
+    },
+    WC_13: {
+      id: "WC_13",
+      region: "WC",
+      name: "WC_13 — Sargasso Sea",
+      category: "Category II/IV — Large Pelagic Feature",
+      bbnjNote: "Substantial eastward/poleward restructuring of core subtropical gyre habitat under SSP3-7.0.",
+      center: [30.0, -59.5],
+      zoom: 3,
+      bounds: [[-0.37, -102.35], [60.91, -17.15]],
+      polygon: [
+        [35.2, -71.5],
+        [37.8, -66.0],
+        [38.5, -58.0],
+        [37.2, -50.0],
+        [33.8, -44.5],
+        [29.5, -43.5],
+        [25.2, -48.0],
+        [22.6, -56.0],
+        [22.6, -65.5],
+        [27.0, -71.5],
+        [30.2, -76.0]
+      ],
+      centroid2010: [31.5, -60.0],
+      centroid2100: {
+        ssp126: [32.6, -56.2],
+        ssp245: [33.8, -51.0],
+        ssp370: [35.0, -45.5]
+      },
+      overlays: {
+        modern: "assets/img/WC_13end126_mercator.png",
+        ssp126: "assets/img/WC_13end126_mercator.png",
+        ssp245: "assets/img/WC_13end126_mercator.png",
+        ssp370: "assets/img/WC_13end370_mercator.png"
+      },
+      staticImgs: {
+        modern: "assets/img/WC_13end126image.png",
+        ssp126: "assets/img/WC_13end126image.png",
+        ssp245: "assets/img/WC_13end126image.png",
+        ssp370: "assets/img/WC_13end370image.png"
+      },
+      suitability2010: 0.73,
+      suitability2100: { ssp126: 0.70, ssp245: 0.63, ssp370: 0.54 },
+      distance2100: { ssp126: 190, ssp245: 380, ssp370: 560 }
+    },
+    WC_20: {
+      id: "WC_20",
+      region: "WC",
+      name: "WC_20 — Wider Caribbean Pelagic Zone (Mockup)",
+      category: "Category III — Temporally Ephemeral",
+      bbnjNote: "Mockup reference EBSA (uses WC_13 Sargasso Sea sample raster in Toy demo).",
+      center: [28.5, -62.0],
+      zoom: 3,
+      bounds: [[-0.37, -102.35], [60.91, -17.15]],
+      polygon: [
+        [35.2, -71.5],
+        [37.8, -66.0],
+        [38.5, -58.0],
+        [37.2, -50.0],
+        [33.8, -44.5],
+        [29.5, -43.5],
+        [25.2, -48.0],
+        [22.6, -56.0],
+        [22.6, -65.5],
+        [27.0, -71.5],
+        [30.2, -76.0]
+      ],
+      centroid2010: [31.5, -60.0],
+      centroid2100: {
+        ssp126: [32.6, -56.2],
+        ssp245: [33.8, -51.0],
+        ssp370: [35.0, -45.5]
+      },
+      overlays: {
+        modern: "assets/img/WC_13end126_mercator.png",
+        ssp126: "assets/img/WC_13end126_mercator.png",
+        ssp245: "assets/img/WC_13end126_mercator.png",
+        ssp370: "assets/img/WC_13end370_mercator.png"
+      },
+      staticImgs: {
+        modern: "assets/img/WC_13end126image.png",
+        ssp126: "assets/img/WC_13end126image.png",
+        ssp245: "assets/img/WC_13end126image.png",
+        ssp370: "assets/img/WC_13end370image.png"
+      },
+      suitability2010: 0.72,
+      suitability2100: { ssp126: 0.68, ssp245: 0.60, ssp370: 0.50 },
+      distance2100: { ssp126: 210, ssp245: 395, ssp370: 580 }
+    }
+  };
+
+  const SCENARIO_LABELS = {
+    ssp126: "SSP1-2.6",
+    ssp245: "SSP2-4.5",
+    ssp370: "SSP3-7.0"
+  };
+
+  let mapBaseline, mapFuture;
+  let baseImgOverlay, futureBaseOverlay, futureProjOverlay;
+  let xyzBaselineLayer = null, xyzFutureLayer = null;
+  let polyBaseline, polyFuture;
+  let centroidGroupBaseline, centroidGroupFuture;
+  let isSyncing = false;
+  let playTimer = null;
+
+  function createLegendControl() {
+    const legend = L.control({ position: "bottomright" });
+    legend.onAdd = function() {
+      const div = L.DomUtil.create("div", "viridis-legend");
+      div.innerHTML = `
+        <div style="font-weight:700;margin-bottom:3px;">Habitat<br/>Suitability</div>
+        <div class="viridis-scale-wrap">
+          <div class="viridis-bar"></div>
+          <div class="viridis-labels">
+            <span>1.00</span>
+            <span>0.80</span>
+            <span>0.60</span>
+            <span>0.40</span>
+            <span>0.20</span>
+            <span>0.00</span>
+          </div>
+        </div>
+      `;
+      return div;
+    };
+    return legend;
+  }
+
+  function initMaps() {
+    const cfg = EBSA_CONFIG.NEA_14;
+
+    mapBaseline = L.map("map-baseline", {
+      center: cfg.center,
+      zoom: cfg.zoom,
+      minZoom: 2,
+      maxZoom: 8,
+      worldCopyJump: true
+    });
+
+    mapFuture = L.map("map-future", {
+      center: cfg.center,
+      zoom: cfg.zoom,
+      minZoom: 2,
+      maxZoom: 8,
+      worldCopyJump: true
+    });
+
+    const tileUrl = "https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png";
+    const tileAttr = '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>';
+
+    L.tileLayer(tileUrl, { attribution: tileAttr, subdomains: "abcd", maxZoom: 19 }).addTo(mapBaseline);
+    L.tileLayer(tileUrl, { attribution: tileAttr, subdomains: "abcd", maxZoom: 19 }).addTo(mapFuture);
+
+    // Add coastline/country borders & labels on top
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png", {
+      subdomains: "abcd",
+      opacity: 0.75,
+      pane: "overlayPane"
+    }).addTo(mapBaseline);
+
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png", {
+      subdomains: "abcd",
+      opacity: 0.75,
+      pane: "overlayPane"
+    }).addTo(mapFuture);
+
+    centroidGroupBaseline = L.layerGroup().addTo(mapBaseline);
+    centroidGroupFuture = L.layerGroup().addTo(mapFuture);
+
+    createLegendControl().addTo(mapBaseline);
+    createLegendControl().addTo(mapFuture);
+
+    // Synchronize pan & zoom between Baseline and Future maps
+    function syncMaps(source, target) {
+      source.on("move", function() {
+        if (isSyncing) return;
+        isSyncing = true;
+        target.setView(source.getCenter(), source.getZoom(), { animate: false });
+        isSyncing = false;
+      });
+    }
+    syncMaps(mapBaseline, mapFuture);
+    syncMaps(mapFuture, mapBaseline);
+
+    updateDashboard(true);
+  }
+
+  function buildXyzUrl(ebsaId, scenarioId, decade) {
+    return `https://tiles.ageless-project.org/xyz/${ebsaId}/${scenarioId}/${decade}/{z}/{x}/{y}.png`;
+  }
+
+  function updateDashboard(recenterMap) {
+    const regionEl = document.getElementById("region-select");
+    const ebsaEl = document.getElementById("ebsa-select");
+    const scenarioEl = document.getElementById("scenario-select");
+    const decadeEl = document.getElementById("decade-slider");
+    const opacityEl = document.getElementById("opacity-slider");
+    const chkPoly = document.getElementById("chk-ebsa-poly");
+    const chkCentroid = document.getElementById("chk-centroid-shift");
+    const chkXyz = document.getElementById("chk-xyz-tiles");
+
+    const ebsaId = ebsaEl.value;
+    const scenarioId = scenarioEl.value;
+    const decade = parseInt(decadeEl.value, 10);
+    const maxOpacity = parseInt(opacityEl.value, 10) / 100.0;
+    const cfg = EBSA_CONFIG[ebsaId] || EBSA_CONFIG.NEA_14;
+    const sspLabel = SCENARIO_LABELS[scenarioId] || "SSP3-7.0";
+
+    // Fraction of century elapsed (0.0 at 2010 -> 1.0 at 2090/2100)
+    const frac = Math.min(1.0, Math.max(0.0, (decade - 2010) / 80.0));
+
+    // Update Sidebar badges & labels
+    document.getElementById("decade-current-badge").textContent = decade;
+    document.getElementById("opacity-val").textContent = `${Math.round(maxOpacity * 100)}%`;
+    document.getElementById("sidebar-ebsa-cat").textContent = cfg.category;
+    document.getElementById("sidebar-bbnj-note").textContent = cfg.bbnjNote;
+
+    const xyzUrl = buildXyzUrl(ebsaId, scenarioId, decade);
+    document.getElementById("xyz-tile-url-preview").textContent = xyzUrl;
+    const modePill = document.getElementById("tile-mode-pill");
+    if (chkXyz && chkXyz.checked) {
+      modePill.textContent = "XYZ TILE STREAM";
+      modePill.style.background = "#2a9d8f";
+    } else {
+      modePill.textContent = "TOY SAMPLE MODE";
+      modePill.style.background = "#0096c7";
+    }
+
+    // Update Map Header Titles
+    document.getElementById("left-map-badge").textContent = `${ebsaId} · 2010 Baseline`;
+    document.getElementById("right-map-title").textContent = `${decade} at ${sspLabel}`;
+    document.getElementById("right-map-badge").textContent = `${ebsaId} · Decade ${decade} · ${sspLabel}`;
+
+    // Update KPI Cards
+    const s2010 = cfg.suitability2010;
+    const sEnd = cfg.suitability2100[scenarioId];
+    const sNow = (s2010 + (sEnd - s2010) * frac).toFixed(2);
+    const pctChange = (((sNow - s2010) / s2010) * 100).toFixed(1);
+    const distNow = Math.round(cfg.distance2100[scenarioId] * frac);
+
+    document.getElementById("kpi-suitability").innerHTML =
+      `${sNow} <span style="font-size:0.85rem;font-weight:600;color:${pctChange < -10 ? '#d62828' : '#0096c7'};">(${pctChange}%)</span>`;
+    document.getElementById("kpi-suitability-sub").innerHTML =
+      `2010 Baseline: ${s2010.toFixed(2)} → <strong>${decade}</strong> (${sspLabel})`;
+    document.getElementById("kpi-distance").innerHTML =
+      `${distNow} km <span style="font-size:0.85rem;font-weight:600;color:#e76f51;">NE Shift</span>`;
+    document.getElementById("kpi-distance-sub").innerHTML =
+      `Core habitat centroid shift (2010 → ${decade})`;
+
+    const globalRetentionMap = {
+      ssp126: { pct: "94.0%", count: "63 / 67 EBSAs" },
+      ssp245: { pct: "77.6%", count: "52 / 67 EBSAs" },
+      ssp370: { pct: "56.7%", count: "38 / 67 EBSAs" }
+    };
+    const gr = globalRetentionMap[scenarioId];
+    document.getElementById("kpi-global-retention").innerHTML =
+      `${gr.pct} <span style="font-size:0.82rem;font-weight:600;color:#5c6b73;">(${gr.count})</span>`;
+
+    // Update Leaflet Overlays
+    if (mapBaseline && mapFuture) {
+      if (recenterMap) {
+        isSyncing = true;
+        mapBaseline.setView(cfg.center, cfg.zoom);
+        mapFuture.setView(cfg.center, cfg.zoom);
+        isSyncing = false;
+      }
+
+      // Remove existing image overlays
+      if (baseImgOverlay) mapBaseline.removeLayer(baseImgOverlay);
+      if (futureBaseOverlay) mapFuture.removeLayer(futureBaseOverlay);
+      if (futureProjOverlay) mapFuture.removeLayer(futureProjOverlay);
+
+      // Left Map: 2010 baseline overlay
+      baseImgOverlay = L.imageOverlay(cfg.overlays.modern, cfg.bounds, {
+        opacity: maxOpacity,
+        interactive: false
+      }).addTo(mapBaseline);
+
+      // Right Map: cross-fade between 2010 modern and end-of-century scenario according to decade slider!
+      futureBaseOverlay = L.imageOverlay(cfg.overlays.modern, cfg.bounds, {
+        opacity: maxOpacity * (1.0 - frac),
+        interactive: false
+      }).addTo(mapFuture);
+
+      futureProjOverlay = L.imageOverlay(cfg.overlays[scenarioId], cfg.bounds, {
+        opacity: maxOpacity * frac,
+        interactive: false
+      }).addTo(mapFuture);
+
+      // Optional External XYZ Tile Layer hook
+      if (chkXyz && chkXyz.checked) {
+        if (!xyzFutureLayer) {
+          xyzFutureLayer = L.tileLayer(xyzUrl, { opacity: maxOpacity, maxZoom: 8 }).addTo(mapFuture);
+        } else {
+          xyzFutureLayer.setUrl(xyzUrl);
+          xyzFutureLayer.setOpacity(maxOpacity);
+        }
+      } else if (xyzFutureLayer) {
+        mapFuture.removeLayer(xyzFutureLayer);
+        xyzFutureLayer = null;
+      }
+
+      // EBSA Red Polygon Boundary
+      if (polyBaseline) mapBaseline.removeLayer(polyBaseline);
+      if (polyFuture) mapFuture.removeLayer(polyFuture);
+
+      if (!chkPoly || chkPoly.checked) {
+        const polyStyle = {
+          color: "#ff1e1e",
+          weight: 2.4,
+          fillColor: "#ff1e1e",
+          fillOpacity: 0.04
+        };
+        polyBaseline = L.polygon(cfg.polygon, polyStyle)
+          .bindPopup(`<strong>${cfg.name}</strong><br/>Static EBSA Boundary (2010 Baseline)<br/>Mean Suitability: ${s2010}`)
+          .addTo(mapBaseline);
+        polyFuture = L.polygon(cfg.polygon, polyStyle)
+          .bindPopup(`<strong>${cfg.name}</strong><br/>Scenario: ${sspLabel} (${decade})<br/>Mean Suitability: ${sNow} (${pctChange}%)`)
+          .addTo(mapFuture);
+      }
+
+      // Habitat Centroid Markers (○ 2010 Baseline -> ● Future Projection, matching Design idea.pptx Slide 3)
+      centroidGroupBaseline.clearLayers();
+      centroidGroupFuture.clearLayers();
+
+      if (!chkCentroid || chkCentroid.checked) {
+        const c0 = cfg.centroid2010;
+        const c1 = cfg.centroid2100[scenarioId];
+        const cNow = [
+          c0[0] + (c1[0] - c0[0]) * frac,
+          c0[1] + (c1[1] - c0[1]) * frac
+        ];
+
+        // Open red circle on Baseline map
+        L.circleMarker(c0, {
+          radius: 6,
+          color: "#ff1e1e",
+          weight: 2.2,
+          fillOpacity: 0.0
+        }).bindTooltip("2010 Core Habitat Centroid", { direction: "top" }).addTo(centroidGroupBaseline);
+
+        // Open red circle (2010 reference) + Dashed displacement vector + Filled red circle (Selected Decade) on Future map
+        L.circleMarker(c0, {
+          radius: 6,
+          color: "#ff1e1e",
+          weight: 2.0,
+          fillOpacity: 0.0
+        }).bindTooltip("2010 Baseline Centroid", { direction: "bottom" }).addTo(centroidGroupFuture);
+
+        L.polyline([c0, cNow], {
+          color: "#ff1e1e",
+          weight: 2.2,
+          dashArray: "5,4"
+        }).addTo(centroidGroupFuture);
+
+        L.circleMarker(cNow, {
+          radius: 7,
+          color: "#ffffff",
+          weight: 1.5,
+          fillColor: "#ff0000",
+          fillOpacity: 1.0
+        }).bindTooltip(`${decade} Projected Core Centroid (+${distNow} km)`, { direction: "top" }).addTo(centroidGroupFuture);
+      }
+    }
+
+    // Update Static Sample Figures Tab
+    const staticLeftImg = document.getElementById("static-img-left");
+    const staticRightImg = document.getElementById("static-img-right");
+    if (staticLeftImg && staticRightImg) {
+      staticLeftImg.src = cfg.staticImgs.modern;
+      staticRightImg.src = cfg.staticImgs[scenarioId];
+      document.getElementById("static-caption-state").textContent = `${ebsaId} · ${decade} · ${sspLabel}`;
+      document.getElementById("static-left-title").textContent =
+        cfg.region === "NEA" ? `${ebsaId} — 2010 Modern Baseline` : `${ebsaId} — SSP1-2.6 Reference`;
+      document.getElementById("static-left-file").textContent = cfg.staticImgs.modern.split("/").pop();
+      document.getElementById("static-right-title").textContent = `${ebsaId} — End of Century (${sspLabel})`;
+      document.getElementById("static-right-file").textContent = cfg.staticImgs[scenarioId].split("/").pop();
+    }
+
+    // Update Interactive Trajectory SVG Marker
+    const svgLineA = document.getElementById("svg-decade-line-a");
+    const svgDotA = document.getElementById("svg-dot-a");
+    const svgLineB = document.getElementById("svg-decade-line-b");
+    const svgDotB = document.getElementById("svg-dot-b");
+    const trajDecadeLbl = document.getElementById("traj-decade-label");
+    if (svgLineA && svgLineB) {
+      trajDecadeLbl.textContent = `${decade} (${sspLabel})`;
+      const xA = 55 + ((decade - 2010) / 90.0) * 300;
+      const xB = 435 + ((decade - 2010) / 90.0) * 300;
+      svgLineA.setAttribute("x1", xA);
+      svgLineA.setAttribute("x2", xA);
+      svgLineB.setAttribute("x1", xB);
+      svgLineB.setAttribute("x2", xB);
+
+      const ySuit = 245 - ((parseFloat(sNow) - 0.40) / 0.40) * 205;
+      const yDist = 245 - (distNow / 800.0) * 205;
+      svgDotA.setAttribute("cx", xA);
+      svgDotA.setAttribute("cy", Math.max(40, Math.min(245, ySuit)));
+      svgDotB.setAttribute("cx", xB);
+      svgDotB.setAttribute("cy", Math.max(40, Math.min(245, yDist)));
+    }
+  }
+
+  // Global helper for sample preset buttons
+  window.selectSamplePreset = function(ebsaId, scenarioId) {
+    const cfg = EBSA_CONFIG[ebsaId];
+    if (!cfg) return;
+    document.getElementById("region-select").value = cfg.region;
+    document.getElementById("ebsa-select").value = ebsaId;
+    document.getElementById("scenario-select").value = scenarioId;
+    updateDashboard(true);
+  };
+
+  document.addEventListener("DOMContentLoaded", function() {
+    initMaps();
+
+    const regionEl = document.getElementById("region-select");
+    const ebsaEl = document.getElementById("ebsa-select");
+    const scenarioEl = document.getElementById("scenario-select");
+    const decadeEl = document.getElementById("decade-slider");
+    const opacityEl = document.getElementById("opacity-slider");
+
+    regionEl.addEventListener("change", function() {
+      const reg = regionEl.value;
+      if (reg === "NEA") {
+        ebsaEl.value = "NEA_14";
+      } else if (ebsaEl.value === "NEA_14") {
+        ebsaEl.value = "WC_13";
+      }
+      updateDashboard(true);
+    });
+
+    ebsaEl.addEventListener("change", function() {
+      const cfg = EBSA_CONFIG[ebsaEl.value];
+      if (cfg) regionEl.value = cfg.region;
+      updateDashboard(true);
+    });
+
+    scenarioEl.addEventListener("change", function() {
+      updateDashboard(false);
+    });
+
+    decadeEl.addEventListener("input", function() {
+      updateDashboard(false);
+    });
+
+    opacityEl.addEventListener("input", function() {
+      updateDashboard(false);
+    });
+
+    ["chk-ebsa-poly", "chk-centroid-shift", "chk-xyz-tiles"].forEach(function(id) {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("change", function() { updateDashboard(false); });
+    });
+
+    // Clickable decade ticks
+    document.querySelectorAll("#slider-ticks span").forEach(function(tick) {
+      tick.addEventListener("click", function() {
+        decadeEl.value = tick.getAttribute("data-year");
+        updateDashboard(false);
+      });
+    });
+
+    // Play / Pause Decade Animation
+    const playBtn = document.getElementById("btn-play-decade");
+    playBtn.addEventListener("click", function() {
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+        playBtn.textContent = "▶ Animate Decades";
+      } else {
+        playBtn.textContent = "⏸ Pause Animation";
+        playTimer = setInterval(function() {
+          let nextDecade = parseInt(decadeEl.value, 10) + 10;
+          if (nextDecade > 2100) nextDecade = 2010;
+          decadeEl.value = nextDecade;
+          updateDashboard(false);
+        }, 900);
+      }
+    });
+
+    // Reset Map View button
+    document.getElementById("btn-reset-view").addEventListener("click", function() {
+      updateDashboard(true);
+    });
+
+    // Ensure Leaflet recalculates size when switching tabs
+    document.addEventListener("shown.bs.tab", function() {
+      if (mapBaseline && mapFuture) {
+        setTimeout(function() {
+          mapBaseline.invalidateSize();
+          mapFuture.invalidateSize();
+        }, 120);
+      }
+    });
+  });
+})();
+</script>
+```

@@ -1,0 +1,31 @@
+project:
+  type: website
+  output-dir: docs
+  resources:
+    - "assets/**"
+
+website:
+  title: "AGELESS | Climate-Smart MPAs & High-Seas EBSAs"
+  favicon: assets/img/ageless_logo.png
+  navbar:
+    logo: assets/img/ageless_logo.png
+    title: "Climate-Smart MPAs in the High Seas"
+    background: "#05079B"
+    foreground: "#ffffff"
+    right:
+      - icon: globe
+        text: "AGELESS Project"
+        href: https://hifmb.de/research/projects/ageless-project/
+      - icon: github
+        text: "GitHub"
+        href: https://github.com/berndblasius/climate-smart-mpas
+
+format:
+  dashboard:
+    theme: cosmo
+    css: styles.css
+    orientation: rows
+    scrolling: false
+    nav-buttons:
+      - icon: github
+        href: https://github.com/berndblasius/climate-smart-mpas
