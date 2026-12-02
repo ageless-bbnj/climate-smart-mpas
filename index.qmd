@@ -25,70 +25,53 @@ format:
 ```{=html}
 <div style="overflow-y:auto;height:100%;width:100%;">
   <div class="landing-container">
-    <!-- Clean, Focused Hero Card -->
     <div class="landing-hero">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:2rem;flex-wrap:wrap;">
-        <div style="flex:1;min-width:280px;">
-          <div class="landing-badge">
-            AGELESS Project · BBNJ Decision Support
-          </div>
-          <h1 class="landing-title">
-            Climate-Smart, Dynamic Marine Protected Areas in the High Seas
-          </h1>
-          <p class="landing-lead">
-            An interactive dashboard visualizing climate-smart, dynamic Marine Protected Areas (MPAs) in the high seas. It explores how Ecologically or Biologically Significant Areas (EBSAs) will geographically shift due to climate change. Developed for the <a href="https://hifmb.de/research/projects/ageless-project/" target="_blank" style="color:#0284c7;font-weight:600;">AGELESS project</a> to support the BBNJ framework.
-          </p>
-        </div>
-        <img src="assets/img/ageless_logo.png" alt="AGELESS Project Logo" style="width:105px;height:105px;border-radius:16px;box-shadow:0 6px 18px rgba(15,41,66,0.14);background:#fff;padding:4px;" />
-      </div>
+      <h1 class="landing-title">
+        Climate-Smart, Dynamic Marine Protected Areas in the High Seas
+      </h1>
+      <p class="landing-lead">
+        An interactive dashboard visualizing how Ecologically or Biologically Significant Areas (EBSAs) in the high seas will geographically shift under climate change. Developed for the <a href="https://hifmb.de/research/projects/ageless-project/" target="_blank" style="color:#0284c7;font-weight:600;text-decoration:none;">AGELESS project</a> to support science-based implementation of the UN High Seas Treaty (BBNJ Agreement).
+      </p>
     </div>
 
-    <!-- 3 Ordered Navigation Cards: 1. Background -> 2. Interactive Explorer -> 3. Publication -->
     <div class="nav-cards-grid">
-      <!-- Card 1: Background & Fact Sheet -->
       <div class="nav-feature-card" onclick="window.navigateToPage('page-factsheet')">
         <div>
-          <div class="nav-card-step">Step 1 · Context</div>
           <h3>Background &amp; Fact Sheet</h3>
           <p>
-            Understand why climate-driven biodiversity redistribution challenges static protection and how dynamic Area-Based Management Tools (ABMTs) enrich the BBNJ Agreement.
+            Why climate-driven biodiversity redistribution challenges static protection and how dynamic Area-Based Management Tools support the BBNJ Agreement.
           </p>
         </div>
         <span class="btn-card-action">
-          Read Background <i class="bi bi-arrow-right"></i>
+          Read background <i class="bi bi-arrow-right"></i>
         </span>
       </div>
 
-      <!-- Card 2: Interactive Explorer -->
       <div class="nav-feature-card" onclick="window.navigateToPage('page-explorer')">
         <div>
-          <div class="nav-card-step">Step 2 · Visualization</div>
-          <h3>Interactive Map Explorer</h3>
+          <h3>Interactive Explorer</h3>
           <p>
-            Explore projected habitat shifts inside high-seas EBSAs from the <strong>2010 baseline</strong> to <strong>2100</strong> across emission scenarios (<code>SSP1-2.6</code>, <code>SSP2-4.5</code>, <code>SSP3-7.0</code>).
+            Explore projected habitat suitability and core habitat shifts across all <strong>67 ABNJ EBSAs</strong> from <strong>2010</strong> to <strong>2090</strong> under four emission scenarios.
           </p>
         </div>
         <span class="btn-card-action">
-          Launch Map Explorer <i class="bi bi-arrow-right"></i>
+          Open explorer <i class="bi bi-arrow-right"></i>
         </span>
       </div>
 
-      <!-- Card 3: Companion Publication -->
       <div class="nav-feature-card" onclick="window.navigateToPage('page-publication')">
         <div>
-          <div class="nav-card-step">Step 3 · Study</div>
           <h3>Companion Publication</h3>
           <p>
-            Read about the underlying scientific manuscript <em>“Climate change will displace habitats prioritised for marine protected areas in the high seas”</em> and project contact details.
+            Access the underlying preprint <em>“Climate change will displace habitats prioritised for marine protected areas in the high seas”</em> and project contacts.
           </p>
         </div>
         <span class="btn-card-action">
-          View Publication Info <i class="bi bi-arrow-right"></i>
+          View publication <i class="bi bi-arrow-right"></i>
         </span>
       </div>
     </div>
 
-    <!-- Partner & Funding Logos -->
     <div class="logo-strip">
       <img src="assets/img/ageless_logo.png" alt="AGELESS Project" />
       <img src="assets/img/fona_logo.png" alt="FONA Research for Sustainability" />
@@ -105,135 +88,95 @@ format:
 
 ```{=html}
 <div style="overflow-y:auto;height:100%;width:100%;">
-  <div class="content-page-container">
-    <!-- Hero Banner from BBO Fact Sheet 1 (AGELESS Version) -->
-    <div class="factsheet-hero">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
-        <div style="max-width:780px;">
-          <div style="text-transform:uppercase;letter-spacing:1.1px;font-size:0.75rem;color:#7dd3fc;font-weight:700;margin-bottom:0.35rem;">
-            Biodiversity of the Blue Ocean (BBO) Research Program · AGELESS Fact Sheet
-          </div>
-          <h1 style="margin:0 0 0.4rem 0;font-size:1.75rem;font-weight:800;">
-            Dynamic Approaches Enrich Marine Protection Under Climate Change
-          </h1>
-          <div style="font-size:1rem;color:#e0f2fe;font-weight:500;">
-            Implications for the UN High Seas Treaty (BBNJ Agreement)
-          </div>
-        </div>
-        <button type="button" class="btn-ageless" style="flex:0 0 auto;background:#ffffff;color:#0f2942;padding:0.5rem 1rem;" onclick="window.navigateToPage('page-explorer')">
-          <i class="bi bi-globe-americas"></i> Launch Map Explorer →
-        </button>
-      </div>
+  <div class="editorial-container">
+    <header class="editorial-header">
+      <div class="editorial-kicker">Biodiversity of the Blue Ocean (BBO) · AGELESS Fact Sheet</div>
+      <h1>Dynamic Approaches Enrich Marine Protection Under Climate Change</h1>
+      <p class="editorial-subtitle">Implications for the UN High Seas Treaty (BBNJ Agreement)</p>
+    </header>
 
-      <div class="stat-highlight-row">
-        <div class="stat-pill">
-          <span class="big-num">85%</span>
-          of marine areas may undergo substantial biodiversity change by 2100 (medium emissions)<sup>5</sup>
-        </div>
-        <div class="stat-pill">
-          <span class="big-num">43%</span>
-          of high-seas EBSAs lose &gt;50% of their original habitat by 2100 (high emissions)<sup>3</sup>
-        </div>
-        <div class="stat-pill">
-          <span class="big-num">0 / 67</span>
-          analysed high-seas EBSAs sustain their current habitat conditions across scenarios<sup>3</sup>
-        </div>
-        <div class="stat-pill">
-          <span class="big-num">4.7%</span>
-          of climate actions in existing MPA management plans directly address biodiversity protection<sup>10</sup>
-        </div>
+    <div class="stat-strip-clean">
+      <div class="stat-strip-item">
+        <div class="stat-strip-num">85%</div>
+        <div class="stat-strip-desc">of marine areas may undergo substantial biodiversity change by 2100 (medium emissions)<sup>5</sup></div>
+      </div>
+      <div class="stat-strip-item">
+        <div class="stat-strip-num">43%</div>
+        <div class="stat-strip-desc">of high-seas EBSAs lose &gt;50% of their original habitat by 2100 (high emissions)<sup>3</sup></div>
+      </div>
+      <div class="stat-strip-item">
+        <div class="stat-strip-num">0 / 67</div>
+        <div class="stat-strip-desc">analysed high-seas EBSAs sustain current habitat conditions across scenarios<sup>3</sup></div>
+      </div>
+      <div class="stat-strip-item">
+        <div class="stat-strip-num">4.7%</div>
+        <div class="stat-strip-desc">of climate actions in existing MPA management plans directly address biodiversity<sup>10</sup></div>
       </div>
     </div>
 
-    <!-- Section 1: Problem & Biodiversity Impact -->
-    <div class="factsheet-grid">
-      <div class="factsheet-card">
-        <h3>Why This Matters Now</h3>
-        <p style="font-size:0.92rem;line-height:1.6;color:#334155;">
-          <strong>Climate change has become a key threat to marine biodiversity</strong> because it changes where species can exist, how ecosystems reorganise, and limits whether existing protection measures remain ecologically effective over time.<sup>1,2</sup>
-        </p>
-        <p style="font-size:0.92rem;line-height:1.6;color:#334155;">
-          <strong>BBO &amp; AGELESS scientists<sup>3</sup> show how climate change alters habitat conditions</strong> in Ecologically or Biologically Significant Marine Areas (<strong>EBSAs</strong>), which are likely first candidates for protection in the high seas under the <strong>BBNJ Agreement</strong>.<sup>4</sup> Marine biodiversity redistribution due to climate change is a global phenomenon rather than a site-specific exception (Fig. 1).<sup>5</sup>
-        </p>
-        <ul style="font-size:0.89rem;line-height:1.55;color:#1e293b;padding-left:1.2rem;margin-bottom:0;">
-          <li><strong>Changing ocean temperatures</strong> impact and move marine biodiversity, which will continue for at least a century.</li>
-          <li><strong>Static protection</strong> of marine biodiversity can alleviate some impacts, but <strong>dynamic, climate-smart area-based management tools (ABMTs)</strong> significantly increase the chance of protection success in many areas.</li>
-          <li><strong>No spatial protection measure reduces the need for climate mitigation</strong> — they slow habitat loss and ecological displacement.</li>
-        </ul>
-      </div>
+    <section class="editorial-section">
+      <h2>Why This Matters Now</h2>
+      <p>
+        <strong>Climate change has become a key threat to marine biodiversity</strong> because it alters where species can persist, reshapes ecological communities, and limits whether fixed protection measures remain effective over time.<sup>1,2</sup> BBO and AGELESS scientists<sup>3</sup> show how climate change transforms habitat conditions in Ecologically or Biologically Significant Marine Areas (<strong>EBSAs</strong>)—prime candidates for protection in the high seas under the <strong>BBNJ Agreement</strong>.<sup>4</sup>
+      </p>
+      <ul>
+        <li><strong>Changing ocean temperatures</strong> are already redistributing marine biodiversity and will continue to do so for at least a century.</li>
+        <li><strong>Dynamic, climate-smart Area-Based Management Tools (ABMTs)</strong> significantly increase protection effectiveness compared to static boundaries alone.</li>
+        <li><strong>Spatial protection complements—but never replaces—climate mitigation</strong>, which remains essential to slow habitat loss and ecological displacement.</li>
+      </ul>
+    </section>
 
-      <div class="factsheet-card">
-        <h3>What Climate Change is Doing to Biodiversity</h3>
-        <p style="font-size:0.92rem;line-height:1.6;color:#334155;">
-          Marine species and communities can <strong>acclimate</strong>, <strong>move</strong>, or <strong>decline</strong> in response to environmental changes, and <strong>biodiversity responses often lag behind climate-driven changes</strong>.<sup>1,2</sup>
-        </p>
-        <p style="font-size:0.92rem;line-height:1.6;color:#334155;">
-          Long-term, palaeoecological, and contemporary evidence indicates spatially variable change, species loss and gain across latitudes, <strong>delayed species responses (lag phases)</strong>, and unequal extinction risk — meaning <strong>short observational records may underestimate the scale of biodiversity restructuring</strong>.<sup>6,7</sup>
-        </p>
-        <div style="background:#f0f9ff;border-left:4px solid #0284c7;padding:0.8rem 1rem;border-radius:8px;font-size:0.89rem;color:#1e293b;margin-top:0.8rem;">
-          <strong>High-Seas EBSAs Assessment (67 EBSAs):</strong><br/>
-          Stability of habitat conditions declines sharply with rising emissions. By 2100:
-          <ul style="margin:0.35rem 0 0 0;padding-left:1.2rem;">
-            <li><strong>94.0%</strong> retain at least half of their original habitat conditions under <strong>low emissions (SSP1-2.6)</strong></li>
-            <li><strong>77.6%</strong> do so under <strong>medium emissions (SSP2-4.5)</strong></li>
-            <li>Only <strong>56.7%</strong> do so under <strong>high emissions (SSP3-7.0)</strong></li>
-          </ul>
-        </div>
+    <section class="editorial-section">
+      <h2>What Climate Change Is Doing to Biodiversity</h2>
+      <p>
+        Marine species can acclimate, shift their ranges, or decline in response to warming, and biodiversity responses often lag behind physical climate change.<sup>1,2</sup> Long-term palaeoecological and contemporary records reveal spatially variable turnover across latitudes and unequal extinction risk—meaning short observational records may underestimate the scale of restructuring ahead.<sup>6,7</sup>
+      </p>
+      <div class="editorial-callout">
+        <strong>High-Seas Assessment (67 ABNJ EBSAs):</strong> By 2100, the share of EBSAs retaining at least half of their original habitat conditions drops from <strong>94.0%</strong> under low emissions (SSP1-2.6) to <strong>77.6%</strong> under intermediate emissions (SSP2-4.5) and <strong>56.7%</strong> under high emissions (SSP3-7.0).<sup>3</sup>
       </div>
-    </div>
+    </section>
 
-    <!-- Section 2: Figure 1 (Global Turnover & High-Seas EBSA Change) -->
-    <div class="factsheet-card" style="margin-bottom:1.25rem;">
-      <h3>Figure 1: Projected Global Biodiversity Turnover &amp; High-Seas EBSA Risk by 2100</h3>
-      <div style="display:grid;grid-template-columns:1.1fr 0.9fr;gap:1.25rem;align-items:center;">
-        <img src="assets/img/global_turnover_rcp.png" alt="Global species turnover RCP2.6, 4.5, 8.5" style="width:100%;max-height:430px;object-fit:contain;border-radius:8px;border:1px solid #e2e8f0;background:#fff;padding:6px;" />
-        <div>
-          <img src="assets/img/global_ssp370_ebsa_change.png" alt="SSP 3-7.0 EBSA habitat change" style="width:100%;border-radius:8px;border:1px solid #e2e8f0;background:#fff;padding:6px;margin-bottom:0.8rem;" />
-          <p style="font-size:0.87rem;line-height:1.55;color:#475569;margin:0;">
-            <strong>Figure 1.</strong> Projected climate-driven biodiversity change in marine species composition (left; Hodapp et al. 2023<sup>5</sup>) and high-seas Ecologically or Biologically Significant Areas (EBSAs) by 2100 (right; Reddin et al.<sup>3</sup>). Under around 2°C of warming, species gains (blue line) and losses (red line) are strongest in polar and equatorial regions respectively. Under around 3–4°C of warming (SSP3-7.0), habitat conditions within many high-seas EBSAs are projected to change substantially; darker colours indicate a greater change from baseline habitat conditions.
-          </p>
-        </div>
+    <figure class="editorial-figure">
+      <div style="display:grid;grid-template-columns:1.1fr 0.9fr;gap:1rem;align-items:center;">
+        <img src="assets/img/global_turnover_rcp.png" alt="Global species turnover RCP2.6, 4.5, 8.5" style="max-height:380px;" />
+        <img src="assets/img/global_ssp370_ebsa_change.png" alt="SSP3-7.0 EBSA habitat change" style="max-height:380px;" />
       </div>
-    </div>
+      <figcaption>
+        <strong>Figure 1.</strong> Projected climate-driven change in marine species composition (left; Hodapp et al. 2023<sup>5</sup>) and high-seas EBSAs by 2100 under SSP3-7.0 (right; Reddin et al.<sup>3</sup>). Darker colours indicate greater departure from baseline habitat conditions.
+      </figcaption>
+    </figure>
 
-    <!-- Section 3: Implications for Protection & EBSA Categories (Moved from Implementation to Background) -->
-    <div class="factsheet-grid">
-      <div class="factsheet-card">
-        <h3>Implications for Protection &amp; Climate-Smart ABMTs</h3>
-        <p style="font-size:0.92rem;line-height:1.6;color:#334155;">
-          Taken together, these findings show that <strong>climate mitigation and biodiversity protection cannot be treated separately</strong>.<sup>9</sup> Climate mitigation reduces habitat loss and slows displacement, whereas higher emissions increase the mismatch between fixed protected areas and the biodiversity they were designed to conserve.
-        </p>
-        <p style="font-size:0.92rem;line-height:1.6;color:#334155;">
-          For <strong>BBNJ implementation</strong>, this means climate change should be built into <strong>protection design, review, and monitoring</strong> from the start, with more emphasis on <strong>climate-smart</strong> and, where appropriate, <strong>dynamic</strong> approaches (Fig. 2). Protection afforded by larger EBSAs is generally more climate-resilient.<sup>3</sup>
-        </p>
-        <img src="assets/img/climate_smart_abmt_examples.png" alt="Climate-smart ABMT examples (Lotze 2021)" style="width:100%;max-height:260px;object-fit:contain;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;padding:0.5rem;margin-top:0.4rem;" />
-        <p style="font-size:0.81rem;color:#64748b;margin-top:0.45rem;margin-bottom:0;">
-          <strong>Figure 2.</strong> Climate-smart Area-Based Management Tool (ABMT) examples; abbreviations: <strong>MPA</strong> = Marine Protected Area, <strong>MZ</strong> = Mobile Zones, <strong>SS</strong> = Stepping Stone; adapted from Lotze (2021)<sup>8</sup>.
-        </p>
-      </div>
+    <section class="editorial-section">
+      <h2>Implications for Protection &amp; Climate-Smart ABMTs</h2>
+      <p>
+        Climate mitigation and biodiversity conservation cannot be treated separately.<sup>9</sup> For BBNJ implementation, climate change should be integrated into protection design, review, and monitoring from the outset—combining larger, more resilient static areas with dynamic tools such as mobile zones and stepping stones (Figure 2).<sup>3,8</sup>
+      </p>
+    </section>
 
-      <div class="factsheet-card">
-        <h3>Global EBSA Categories &amp; Spatial Dynamics</h3>
-        <p style="font-size:0.92rem;line-height:1.6;color:#334155;">
-          EBSAs encompass diverse oceanographic features ranging from static benthic structures to mobile pelagic fronts (Dunn et al. 2025):
-        </p>
-        <ul style="font-size:0.88rem;line-height:1.55;color:#334155;padding-left:1.2rem;">
-          <li><strong>Category I (Small &amp; Static):</strong> Localized fixed features (e.g., individual seamounts, hydrothermal vents).</li>
-          <li><strong>Category II (Large &amp; Static):</strong> Broad geographic ridges, plateaus, and basin-scale benthic habitats.</li>
-          <li><strong>Category III (Temporally Ephemeral):</strong> Seasonal upwelling or recurring biological aggregation zones.</li>
-          <li><strong>Category IV (Spatially Dynamic):</strong> Dynamic oceanographic gyres, currents, and frontal zones (such as <code>NEA_14</code> or <code>WC_13</code>).</li>
-        </ul>
-        <img src="assets/img/ebsa_categories_global.png" alt="Global EBSA Categories I-IV (Dunn et al. 2025)" style="width:100%;max-height:230px;object-fit:contain;border-radius:8px;border:1px solid #e2e8f0;background:#fff;padding:0.5rem;margin-top:0.4rem;" />
-        <p style="font-size:0.81rem;color:#64748b;margin-top:0.45rem;margin-bottom:0;">
-          Global distribution of EBSAs classified by spatial and temporal dynamics (Dunn et al. 2025, Fig. 1).
-        </p>
-      </div>
-    </div>
+    <figure class="editorial-figure">
+      <img src="assets/img/climate_smart_abmt_examples.png" alt="Climate-smart ABMT examples (Lotze 2021)" style="max-height:290px;margin:0 auto;" />
+      <figcaption>
+        <strong>Figure 2.</strong> Climate-smart Area-Based Management Tool (ABMT) concepts: <strong>MPA</strong> = Marine Protected Area, <strong>MZ</strong> = Mobile Zones, <strong>SS</strong> = Stepping Stone (adapted from Lotze 2021<sup>8</sup>).
+      </figcaption>
+    </figure>
 
-    <!-- Section 4: Fact Sheet References -->
-    <div class="factsheet-card">
-      <h3>Fact Sheet References</h3>
-      <ol style="font-size:0.82rem;line-height:1.6;color:#334155;margin:0;padding-left:1.2rem;columns:2;column-gap:2rem;">
+    <section class="editorial-section">
+      <h2>Global EBSA Categories &amp; Spatial Dynamics</h2>
+      <p>
+        EBSAs span four broad spatial-temporal categories (Dunn et al. 2025): <strong>Category I (Small &amp; Static)</strong> features such as seamounts; <strong>Category II (Large &amp; Static)</strong> ridges and plateaus; <strong>Category III (Temporally Ephemeral)</strong> seasonal upwelling or aggregation zones; and <strong>Category IV (Spatially Dynamic)</strong> frontal systems and gyres.
+      </p>
+    </section>
+
+    <figure class="editorial-figure">
+      <img src="assets/img/ebsa_categories_global.png" alt="Global EBSA Categories I-IV (Dunn et al. 2025)" style="max-height:290px;margin:0 auto;" />
+      <figcaption>
+        <strong>Figure 3.</strong> Global distribution of EBSAs classified by spatial and temporal dynamics (Dunn et al. 2025).
+      </figcaption>
+    </figure>
+
+    <details class="editorial-details">
+      <summary>References (9)</summary>
+      <ol>
         <li><strong>Hillebrand H, et al. (2026).</strong> Towards a Broader Perspective on Marine Biodiversity Change. <em>Marine Biodiversity</em> 56(1): 1. <a href="https://doi.org/10.1007/s12526-025-01587-0" target="_blank">doi:10.1007/s12526-025-01587-0</a></li>
         <li><strong>Pinsky ML, et al. (2025).</strong> Warming and cooling catalyse widespread temporal turnover in biodiversity. <em>Nature</em> 638, 995–999. <a href="https://doi.org/10.1038/s41586-024-08456-z" target="_blank">doi:10.1038/s41586-024-08456-z</a></li>
         <li><strong>Reddin CJ, et al. (in review).</strong> Climate change will displace habitats prioritised for marine protected areas in the high seas. <em>Preprint</em>: <a href="https://doi.org/10.21203/rs.3.rs-10333137/v1" target="_blank">doi:10.21203/rs.3.rs-10333137/v1</a></li>
@@ -244,25 +187,20 @@ format:
         <li><strong>Lotze H (2021).</strong> Marine biodiversity conservation. <em>Current Biology</em> 31, R1190–R1195.</li>
         <li><strong>Pörtner HO, et al. (2023).</strong> Overcoming the coupled climate and biodiversity crises and their societal impacts. <em>Science</em> 380, eabl4881.</li>
       </ol>
-    </div>
+    </details>
   </div>
 </div>
 ```
 
 # Interactive Explorer
 
-## {.sidebar width="320px"}
+## {.sidebar width="285px"}
 
 ```{=html}
 <div class="ageless-sidebar">
-  <div class="sidebar-panel-header">
-    <i class="bi bi-sliders2" style="color:#0284c7;font-size:1.05rem;"></i>
-    <span>Map Controls</span>
-  </div>
-
-  <!-- Group 1: Area Selection -->
-  <div class="sidebar-card">
-    <div class="sidebar-section-title">1. Region &amp; EBSA</div>
+  <!-- Section 1: Region & EBSA -->
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Region &amp; EBSA</div>
     <div class="control-group">
       <label for="region-select">Ocean region</label>
       <select id="region-select" class="control-select">
@@ -278,9 +216,9 @@ format:
     </div>
   </div>
 
-  <!-- Group 2: Climate Scenario & Decade Slider -->
-  <div class="sidebar-card">
-    <div class="sidebar-section-title">2. Climate Scenario &amp; Decade</div>
+  <!-- Section 2: Climate Scenario & Decade Slider -->
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Scenario &amp; Decade</div>
     <div class="control-group">
       <label for="scenario-select">Future Scenario (SSP)</label>
       <select id="scenario-select" class="control-select">
@@ -291,7 +229,7 @@ format:
       </select>
     </div>
 
-    <div class="control-group" style="margin-top:0.2rem;">
+    <div class="control-group">
       <div class="slider-header">
         <label for="decade-slider" style="margin:0;">Decade beginning</label>
         <span id="decade-current-badge" class="decade-badge">2090</span>
@@ -317,19 +255,56 @@ format:
           ▶ Animate
         </button>
         <button type="button" id="btn-reset-view" class="btn-ageless">
-          ⟲ Reset Map
+          ⟲ Reset
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Group 3: Display Options -->
-  <div class="sidebar-card">
-    <div class="sidebar-section-title">3. Layer Options</div>
+  <!-- Section 3: Summary Metrics (Moved from top bar to declutter maps) -->
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Summary Metrics</div>
+    <div class="sidebar-metric-list">
+      <div class="sidebar-metric-row" title="Modelled environmental similarity (0–1) to the EBSA's 2010 baseline conditions (0 = unsuitable, 1 = optimal)">
+        <div class="sidebar-metric-label">
+          <span>Mean Habitat Suitability</span>
+          <i class="bi bi-info-circle" style="color:#94a3b8;font-size:0.75rem;"></i>
+        </div>
+        <div class="sidebar-metric-val" id="kpi-suitability">—</div>
+      </div>
+
+      <div class="sidebar-metric-row" title="Great-circle distance and direction between the 2010 baseline (○) and projected future (●) habitat centroid">
+        <div class="sidebar-metric-label">
+          <span>Core Habitat Shift</span>
+          <i class="bi bi-info-circle" style="color:#94a3b8;font-size:0.75rem;"></i>
+        </div>
+        <div class="sidebar-metric-val" id="kpi-distance">—</div>
+      </div>
+
+      <div class="sidebar-metric-row" title="Share of all 67 analysed ABNJ EBSAs retaining at least 50% of their original habitat by 2100">
+        <div class="sidebar-metric-label">
+          <span>Global EBSAs &gt;50% (2100)</span>
+        </div>
+        <div class="sidebar-metric-val" id="kpi-global-retention">56.7% <span style="font-size:0.76rem;font-weight:600;color:#64748b;">(38 / 67)</span></div>
+      </div>
+    </div>
+
+    <details class="metric-help-details">
+      <summary><i class="bi bi-question-circle"></i> Metric definitions</summary>
+      <p>
+        <strong>Habitat suitability (0–1):</strong> environmental similarity to an EBSA’s 2010 baseline (0 = unsuitable, 1 = optimal).<br/>
+        <strong>Core habitat shift:</strong> distance and direction between 2010 (○) and projected future (●) habitat centroid.
+      </p>
+    </details>
+  </div>
+
+  <!-- Section 4: Display Options (shown only in Interactive Maps when an EBSA is selected) -->
+  <div class="sidebar-section" id="sidebar-display-section" style="display:none;">
+    <div class="sidebar-section-title">Display</div>
     <div class="control-group">
       <label for="opacity-slider">
         <span>Layer Opacity</span>
-        <span id="opacity-val" style="font-size:0.78rem;color:#64748b;">88%</span>
+        <span id="opacity-val" style="font-size:0.76rem;color:#64748b;">88%</span>
       </label>
       <input
         type="range"
@@ -342,12 +317,12 @@ format:
       />
     </div>
 
-    <div class="control-group" style="font-size:0.81rem;color:#334155;gap:0.4rem;">
-      <label style="font-size:0.81rem;font-weight:500;justify-content:flex-start;gap:0.5rem;cursor:pointer;">
+    <div class="control-group" style="gap:0.35rem;">
+      <label style="font-size:0.79rem;font-weight:500;justify-content:flex-start;gap:0.5rem;cursor:pointer;">
         <input type="checkbox" id="chk-ebsa-poly" checked />
-        Static EBSA Boundary (Red)
+        EBSA Boundary (Red)
       </label>
-      <label style="font-size:0.81rem;font-weight:500;justify-content:flex-start;gap:0.5rem;cursor:pointer;">
+      <label style="font-size:0.79rem;font-weight:500;justify-content:flex-start;gap:0.5rem;cursor:pointer;">
         <input type="checkbox" id="chk-centroid-shift" checked />
         Core Habitat Shift (○ → ●)
       </label>
@@ -356,64 +331,34 @@ format:
 </div>
 ```
 
-## Row {height="11%"}
+## Row {.tabset height="100%"}
 
-```{=html}
-<div style="width:100%;">
-  <div class="kpi-grid" style="width:100%;margin-bottom:0.35rem;">
-    <div class="kpi-card">
-      <div class="kpi-label">Selected EBSA Mean Habitat Suitability</div>
-      <div class="kpi-value" id="kpi-suitability">—</div>
-    </div>
-    <div class="kpi-card kpi-accent-warn">
-      <div class="kpi-label">Selected EBSA Core Habitat Shift</div>
-      <div class="kpi-value" id="kpi-distance">—</div>
-    </div>
-    <div class="kpi-card kpi-accent-teal">
-      <div class="kpi-label">Global EBSAs Retaining &gt;50% Habitat (2100)</div>
-      <div class="kpi-value" id="kpi-global-retention">56.7% <span style="font-size:0.82rem;font-weight:600;color:#64748b;">(38 / 67 EBSAs)</span></div>
-    </div>
-  </div>
-  <div style="font-size:0.78rem;color:#475569;padding:0 0.15rem;line-height:1.4;">
-    <i class="bi bi-info-circle" style="color:#0284c7;margin-right:0.25rem;"></i>
-    <strong>Habitat suitability (0–1):</strong> modelled environmental similarity to an EBSA’s 2010 baseline conditions (0 = unsuitable, 1 = optimal). &nbsp;·&nbsp;
-    <strong>Core habitat shift:</strong> distance and direction between the 2010 baseline (○) and projected future (●) habitat centre of gravity (centroid).
-  </div>
-</div>
-```
-
-## Row {.tabset height="86%"}
-
-### Interactive Map Comparison (2010 Baseline vs. Future)
+### Interactive Maps
 
 ```{=html}
 <div style="display:flex;flex-direction:column;height:100%;width:100%;">
   <!-- 1. GLOBAL OVERVIEW PANEL (Interactive Leaflet Map of all 67 ABNJ EBSAs) -->
   <div id="global-overview-panel" class="global-ebsa-selector-card">
-    <div id="map-global" class="leaflet-map-container" style="min-height:420px;"></div>
+    <div id="map-global" class="leaflet-map-container" style="min-height:460px;"></div>
     <div class="global-ebsa-status-bar">
-      <div id="global-hover-status" style="color:#475569;">
-        Hover or click any of the <strong>67 ABNJ EBSAs</strong> on the global map to inspect its 2010–2090 habitat suitability and centroid shift.
+      <div id="global-hover-status">
+        Click any of the <strong>67 ABNJ EBSAs</strong> on the map to inspect its 2010–2090 habitat suitability and centroid shift.
       </div>
     </div>
   </div>
 
-  <!-- 2. DUAL LEAFLET MAP COMPARISON PANEL -->
+  <!-- 2. DUAL LEAFLET MAP COMPARISON PANEL (Frameless with floating corner pills) -->
   <div id="dual-map-panel" class="dual-map-grid" style="display:none;flex:1;">
-    <!-- Left Map Panel: 2010 Baseline -->
     <div class="map-panel">
-      <div class="map-panel-header">
-        <span>2010 Baseline Habitat Suitability</span>
-        <span class="badge-scenario" id="left-map-badge">NEA_14 · 2010 Baseline</span>
+      <div class="map-floating-pill">
+        2010 Baseline <span class="pill-sub" id="left-map-badge">NEA_14</span>
       </div>
       <div id="map-baseline" class="leaflet-map-container"></div>
     </div>
 
-    <!-- Right Map Panel: Future Projection controlled by Year Slider & SSP -->
     <div class="map-panel">
-      <div class="map-panel-header">
-        <span id="right-map-title">2090 at SSP3-7.0</span>
-        <span class="badge-scenario" id="right-map-badge">NEA_14 · Decade 2090 · SSP3-7.0</span>
+      <div class="map-floating-pill">
+        <span id="right-map-title">2090 · SSP3-7.0</span> <span class="pill-sub" id="right-map-badge">NEA_14</span>
       </div>
       <div id="map-future" class="leaflet-map-container"></div>
     </div>
@@ -421,52 +366,21 @@ format:
 </div>
 ```
 
-### Static Reference Figures (Side-by-Side)
+### Trajectories
 
 ```{=html}
-<div style="display:flex;flex-direction:column;gap:0.85rem;height:100%;overflow-y:auto;padding:0.15rem;">
-  <div class="dual-map-grid" style="min-height:440px;">
-    <div class="map-panel">
-      <div class="map-panel-header">
-        <span id="static-left-title">NEA_14 — 2010 Modern Baseline</span>
-        <span class="badge-scenario" id="static-left-file">modern.webp</span>
-      </div>
-      <div style="padding:0.65rem;display:flex;align-items:center;justify-content:center;background:#fff;flex:1;">
-        <img id="static-img-left" src="assets/ebsa_static/NEA_14/modern.webp" alt="Baseline Sample Map" style="max-height:460px;max-width:100%;object-fit:contain;" />
-      </div>
+<div style="display:flex;flex-direction:column;gap:0.65rem;height:100%;padding:0.25rem 0.5rem;">
+  <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.5rem;padding-bottom:0.35rem;border-bottom:1px solid #e2e8f0;">
+    <div style="font-size:0.95rem;font-weight:700;color:#0f172a;">
+      <span id="traj-ebsa-label">NEA_14</span> &nbsp;·&nbsp; <span id="traj-decade-label" style="color:#0284c7;">2090 (SSP3-7.0)</span>
     </div>
-
-    <div class="map-panel">
-      <div class="map-panel-header">
-        <span id="static-right-title">NEA_14 — End of Century (SSP3-7.0)</span>
-        <span class="badge-scenario" id="static-right-file">370_2090.webp</span>
-      </div>
-      <div style="padding:0.65rem;display:flex;align-items:center;justify-content:center;background:#fff;flex:1;">
-        <img id="static-img-right" src="assets/ebsa_static/NEA_14/370_2090.webp" alt="Future Projection Sample Map" style="max-height:460px;max-width:100%;object-fit:contain;" />
-      </div>
-    </div>
+    <span style="font-size:0.78rem;color:#64748b;">
+      Values from manuscript Table S7
+    </span>
   </div>
-</div>
-```
 
-
-### Temporal Trajectories (2010–2090)
-
-```{=html}
-<div style="display:flex;flex-direction:column;gap:0.75rem;height:100%;overflow-y:auto;padding:0.15rem;">
-  <div class="factsheet-card" style="display:flex;flex-direction:column;gap:0.65rem;padding:1.1rem 1.4rem;">
-    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.5rem;border-bottom:1px solid #e2e8f0;padding-bottom:0.5rem;">
-      <h3 style="margin:0;border:none;padding:0;">
-        Multi-Decadal Habitat Suitability &amp; Shift Trajectory (2010–2090) — <span id="traj-ebsa-label" style="color:#0f2942;">NEA_14</span> · <span id="traj-decade-label" style="color:#0284c7;">2090 (SSP3-7.0)</span>
-      </h3>
-      <span style="font-size:0.84rem;color:#64748b;">
-        Values from manuscript <strong>Table S7</strong> · Move <strong>Decade beginning</strong> slider (<code>2010–2090</code>) to update marker
-      </span>
-    </div>
-
-    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.85rem 1.2rem;max-width:1040px;margin:0 auto;width:100%;">
-      <svg id="interactive-traj-svg" viewBox="0 0 760 295" style="width:100%;max-height:420px;height:auto;display:block;"></svg>
-    </div>
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;max-width:1020px;margin:0 auto;width:100%;">
+    <svg id="interactive-traj-svg" viewBox="0 0 760 295" style="width:100%;max-height:480px;height:auto;display:block;"></svg>
   </div>
 </div>
 ```
@@ -477,58 +391,44 @@ format:
 
 ```{=html}
 <div style="overflow-y:auto;height:100%;width:100%;">
-  <div class="content-page-container" style="max-width:920px;">
-    <!-- Companion Publication Card -->
-    <div class="factsheet-card" style="border-top:4px solid #0284c7;padding:2rem 2.2rem;margin-bottom:1.25rem;">
-      <div style="font-size:0.76rem;font-weight:700;text-transform:uppercase;letter-spacing:0.9px;color:#0284c7;margin-bottom:0.4rem;">
-        Companion Scientific Manuscript
-      </div>
-      <h2 style="font-size:1.6rem;font-weight:800;color:#0f172a;margin:0 0 0.75rem 0;line-height:1.3;">
+  <div class="editorial-container" style="max-width:780px;">
+    <div class="pub-card">
+      <div class="editorial-kicker">Companion Scientific Manuscript</div>
+      <h1 style="font-size:1.55rem;font-weight:800;color:#0f172a;margin:0 0 1rem 0;line-height:1.3;">
         “Climate change will displace habitats prioritised for marine protected areas in the high seas”
-      </h2>
-      <p style="font-size:1rem;line-height:1.65;color:#334155;margin:0 0 1rem 0;">
+      </h1>
+      <p style="font-size:0.96rem;line-height:1.65;color:#334155;margin:0 0 1rem 0;">
         This dashboard is the companion visualization tool for our manuscript:
       </p>
-      <blockquote style="background:#f8fafc;border-left:4px solid #0d9488;padding:1rem 1.25rem;border-radius:8px;margin:0 0 1.25rem 0;font-size:0.95rem;color:#1e293b;">
+      <div class="editorial-callout" style="margin:0 0 1.25rem 0;">
         <strong>Reddin CJ, et al.</strong> <em>“Climate change will displace habitats prioritised for marine protected areas in the high seas.”</em> (Currently under review).<br/>
         <strong>Preprint DOI:</strong> <a href="https://doi.org/10.21203/rs.3.rs-10333137/v1" target="_blank" style="color:#0284c7;font-weight:600;">https://doi.org/10.21203/rs.3.rs-10333137/v1</a>
-      </blockquote>
-      <p style="font-size:0.93rem;line-height:1.6;color:#475569;margin:0 0 1.35rem 0;">
+      </div>
+      <p style="font-size:0.93rem;line-height:1.65;color:#475569;margin:0;">
         Developed as part of the <a href="https://hifmb.de/research/projects/ageless-project/" target="_blank" style="color:#0284c7;font-weight:600;">AGELESS project</a> at the Helmholtz Institute for Functional Marine Biodiversity at the University of Oldenburg (HIFMB) to support science-based implementation of the UN High Seas Treaty (BBNJ Agreement).
       </p>
-      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
-        <button type="button" class="btn-ageless" style="flex:0 0 auto;background:#0284c7;color:#ffffff;border-color:#0284c7;padding:0.55rem 1.15rem;" onclick="window.navigateToPage('page-explorer')">
-          <i class="bi bi-globe-americas"></i> Explore Interactive Maps
-        </button>
-        <button type="button" class="btn-ageless" style="flex:0 0 auto;padding:0.55rem 1.15rem;" onclick="window.navigateToPage('page-factsheet')">
-          <i class="bi bi-file-earmark-text"></i> Read Background &amp; Fact Sheet
-        </button>
-      </div>
-    </div>
 
-    <!-- Contact & Project Info Card -->
-    <div class="factsheet-card" style="padding:1.5rem 2rem;">
-      <h3>Contact &amp; Project Information</h3>
+      <hr class="pub-divider" />
+
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
         <div>
-          <h4 style="font-size:0.92rem;font-weight:700;color:#0f2942;margin:0 0 0.35rem 0;">BBO Outreach &amp; Coordination</h4>
-          <p style="font-size:0.9rem;color:#334155;line-height:1.55;margin:0;">
+          <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#64748b;margin-bottom:0.35rem;">Outreach &amp; Coordination</div>
+          <p style="font-size:0.9rem;color:#334155;line-height:1.6;margin:0;">
             <strong>Dr. Jan-Claas Dajka</strong><br/>
-            BBO Outreach Coordinator<br/>
             Helmholtz Institute for Functional Marine Biodiversity (HIFMB)<br/>
-            <a href="mailto:jan-claas.dajka@hifmb.de" style="color:#0284c7;font-weight:600;">jan-claas.dajka@hifmb.de</a>
+            <a href="mailto:jan-claas.dajka@hifmb.de" style="color:#0284c7;font-weight:500;">jan-claas.dajka@hifmb.de</a>
           </p>
         </div>
         <div>
-          <h4 style="font-size:0.92rem;font-weight:700;color:#0f2942;margin:0 0 0.35rem 0;">Project &amp; Source Repository</h4>
-          <p style="font-size:0.9rem;color:#334155;line-height:1.55;margin:0;">
-            <strong>AGELESS Project:</strong> <a href="https://hifmb.de/research/projects/ageless-project/" target="_blank" style="color:#0284c7;">hifmb.de/research/projects/ageless-project/</a><br/>
-            <strong>GitHub Repository:</strong> <a href="https://github.com/ageless-bbnj/climate-smart-mpas" target="_blank" style="color:#0284c7;">github.com/ageless-bbnj/climate-smart-mpas</a>
+          <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#64748b;margin-bottom:0.35rem;">Project &amp; Code</div>
+          <p style="font-size:0.9rem;color:#334155;line-height:1.6;margin:0;">
+            <a href="https://hifmb.de/research/projects/ageless-project/" target="_blank" style="color:#0284c7;">hifmb.de/research/projects/ageless-project/</a><br/>
+            <a href="https://github.com/ageless-bbnj/climate-smart-mpas" target="_blank" style="color:#0284c7;">github.com/ageless-bbnj/climate-smart-mpas</a>
           </p>
         </div>
       </div>
 
-      <div class="logo-strip" style="margin-top:1.5rem;">
+      <div class="logo-strip">
         <img src="assets/img/ageless_logo.png" alt="AGELESS Project" />
         <img src="assets/img/fona_logo.png" alt="FONA Research for Sustainability" />
         <img src="assets/img/bmftr_funding_logo.jpg" alt="Federal Ministry of Research, Technology and Space" />
@@ -747,6 +647,14 @@ format:
       worldCopyJump: true
     });
 
+    // Dedicated panes above overlayPane (400) so boundaries & centroid markers always render on top of raster overlays
+    [mapBaseline, mapFuture].forEach(function(m) {
+      m.createPane("boundaryPane");
+      m.getPane("boundaryPane").style.zIndex = 450;
+      m.createPane("centroidPane");
+      m.getPane("centroidPane").style.zIndex = 470;
+    });
+
     const baseGrayLeft = L.tileLayer(esriGrayUrl, { attribution: tileAttr, maxZoom: 16 }).addTo(mapBaseline);
     const baseOceanLeft = L.tileLayer(esriOceanUrl, { attribution: tileAttr, maxZoom: 13 });
     const baseGrayRight = L.tileLayer(esriGrayUrl, { attribution: tileAttr, maxZoom: 16 }).addTo(mapFuture);
@@ -775,6 +683,16 @@ format:
     updateDashboard(true);
   }
 
+  function updateDisplayOptionsVisibility() {
+    const dispEl = document.getElementById("sidebar-display-section");
+    const dualPanel = document.getElementById("dual-map-panel");
+    const mapTabBtn = document.getElementById("tab-leaflet-btn");
+    if (!dispEl || !dualPanel || !mapTabBtn) return;
+    const isMapTabActive = mapTabBtn.classList.contains("active");
+    const isDualVisible = dualPanel.style.display !== "none";
+    dispEl.style.display = (isMapTabActive && isDualVisible) ? "flex" : "none";
+  }
+
   function setExplorerViewMode(isGlobal) {
     const globalPanel = document.getElementById("global-overview-panel");
     const dualPanel = document.getElementById("dual-map-panel");
@@ -789,6 +707,7 @@ format:
       dualPanel.style.display = "grid";
       window.invalidateLeafletMaps();
     }
+    updateDisplayOptionsVisibility();
   }
 
   function renderDualBoundaries(activeEbsaId, showActiveBoundary) {
@@ -796,6 +715,7 @@ format:
     if (dualGeoRight) mapFuture.removeLayer(dualGeoRight);
 
     const makeLayer = () => L.geoJSON(GEOJSON, {
+      pane: "boundaryPane",
       style: function(feature) {
         const isSelf = feature.properties.id === activeEbsaId;
         if (isSelf) {
@@ -984,9 +904,9 @@ format:
     document.getElementById("decade-current-badge").textContent = decade;
     document.getElementById("opacity-val").textContent = `${Math.round(maxOpacity * 100)}%`;
 
-    document.getElementById("left-map-badge").textContent = `${ebsaId} · 2010 Baseline`;
-    document.getElementById("right-map-title").textContent = `${decade} at ${sspLabel}`;
-    document.getElementById("right-map-badge").textContent = `${ebsaId} · Decade ${decade} · ${sspLabel}`;
+    document.getElementById("left-map-badge").textContent = `${ebsaId}`;
+    document.getElementById("right-map-title").textContent = `${decade} · ${sspLabel}`;
+    document.getElementById("right-map-badge").textContent = `${ebsaId}`;
 
     const c0 = getCentroid(cfg, "0", 2010);
     const cNow = getCentroid(cfg, sspId, decade);
@@ -1041,6 +961,8 @@ format:
 
       baseImgOverlay = L.imageOverlay(modernUrl, cfg.bounds, { opacity: maxOpacity, interactive: false }).addTo(mapBaseline);
       futureImgOverlay = L.imageOverlay(futureUrl, cfg.bounds, { opacity: maxOpacity, interactive: false }).addTo(mapFuture);
+      baseImgOverlay.bringToBack();
+      futureImgOverlay.bringToBack();
 
       renderDualBoundaries(ebsaId, !chkPoly || chkPoly.checked);
 
@@ -1049,17 +971,21 @@ format:
 
       if (!chkCentroid || chkCentroid.checked) {
         L.circleMarker(c0, {
-          radius: 6,
+          pane: "centroidPane",
+          radius: 7,
           color: "#ff1e1e",
-          weight: 2.2,
-          fillOpacity: 0.0
+          weight: 2.6,
+          fillColor: "#ffffff",
+          fillOpacity: 0.75
         }).bindTooltip(`2010 Core Centroid (${formatLatLon(c0)})`, { direction: "top" }).addTo(centroidGroupBaseline);
 
         L.circleMarker(c0, {
-          radius: 6,
+          pane: "centroidPane",
+          radius: 7,
           color: "#ff1e1e",
-          weight: 2.0,
-          fillOpacity: 0.0
+          weight: 2.4,
+          fillColor: "#ffffff",
+          fillOpacity: 0.75
         }).bindTooltip(`2010 Baseline Centroid (${formatLatLon(c0)})`, { direction: "bottom" }).addTo(centroidGroupFuture);
 
         // Plot decadal trajectory path up to selected decade
@@ -1069,30 +995,20 @@ format:
         }
         splitAntimeridianSegments(pathPts).forEach(seg => {
           if (seg.length > 1) {
-            L.polyline(seg, { color: "#ff1e1e", weight: 2.2, dashArray: "5,4" }).addTo(centroidGroupFuture);
+            L.polyline(seg, { pane: "centroidPane", color: "#ffffff", weight: 4.0, opacity: 0.85 }).addTo(centroidGroupFuture);
+            L.polyline(seg, { pane: "centroidPane", color: "#ff1e1e", weight: 2.4, dashArray: "5,4" }).addTo(centroidGroupFuture);
           }
         });
 
         L.circleMarker(cNow, {
-          radius: 7,
+          pane: "centroidPane",
+          radius: 7.5,
           color: "#ffffff",
-          weight: 1.5,
+          weight: 2.0,
           fillColor: "#ff0000",
           fillOpacity: 1.0
         }).bindTooltip(`${decade} Core Centroid (+${shift.dist} km ${shift.dir})`, { direction: "top" }).addTo(centroidGroupFuture);
       }
-    }
-
-    // Update Static Reference Figures Tab
-    const staticLeftImg = document.getElementById("static-img-left");
-    const staticRightImg = document.getElementById("static-img-right");
-    if (staticLeftImg && staticRightImg) {
-      staticLeftImg.src = `assets/ebsa_static/${ebsaId}/modern.webp`;
-      staticRightImg.src = `assets/ebsa_static/${ebsaId}/${sspId}_2090.webp`;
-      document.getElementById("static-left-title").textContent = `${ebsaId} — 2010 Modern Baseline`;
-      document.getElementById("static-left-file").textContent = `${ebsaId}modernimage.png`;
-      document.getElementById("static-right-title").textContent = `${ebsaId} — End of Century (${sspLabel})`;
-      document.getElementById("static-right-file").textContent = `${ebsaId}_SSP${sspId}_2090image.png`;
     }
 
     renderTrajectorySvg(cfg, ebsaId, sspId, decade);
@@ -1193,7 +1109,11 @@ format:
     });
 
     document.getElementById("btn-reset-view").addEventListener("click", () => updateDashboard(true));
-    document.addEventListener("shown.bs.tab", () => window.invalidateLeafletMaps());
+    document.addEventListener("shown.bs.tab", function() {
+      window.invalidateLeafletMaps();
+      updateDisplayOptionsVisibility();
+    });
+    updateDisplayOptionsVisibility();
   });
 })();
 </script>
