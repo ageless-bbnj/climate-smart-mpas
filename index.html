@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="assets/data/ebsa_bundle.js?v=20261202_4"></script>
-  <link rel="stylesheet" href="styles.css?v=20261222_6" />
+  <link rel="stylesheet" href="styles.css?v=20261222_7" />
   <style>
 /* ==========================================================================
    AGELESS Climate-Smart MPAs Dashboard — Sleek Modern Editorial Theme
@@ -714,6 +714,57 @@ input[type="range"].decade-slider::-webkit-slider-thumb {
   color: var(--ageless-muted);
 }
 
+.soa-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  background: #f1f5f9;
+  border: 1px solid var(--ageless-border);
+  border-radius: 14px;
+  padding: 1.15rem;
+  margin-bottom: 2.2rem;
+}
+
+.soa-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.soa-head {
+  background: #0c4a7a;
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  min-height: 106px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0.3rem;
+}
+
+.soa-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: #7dd3fc;
+}
+
+.soa-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.38;
+  color: #ffffff;
+}
+
+.soa-body {
+  font-size: 0.83rem;
+  line-height: 1.55;
+  color: var(--ageless-text-secondary);
+  padding: 0 0.2rem;
+}
+
 .editorial-section {
   margin-bottom: 2.2rem;
 }
@@ -852,8 +903,12 @@ input[type="range"].decade-slider::-webkit-slider-thumb {
   .nav-cards-grid,
   .dual-map-grid,
   .kpi-strip,
-  .stat-strip-clean {
+  .stat-strip-clean,
+  .soa-strip {
     grid-template-columns: 1fr;
+  }
+  .soa-head {
+    min-height: auto;
   }
   .kpi-cell,
   .stat-strip-item {
@@ -865,7 +920,6 @@ input[type="range"].decade-slider::-webkit-slider-thumb {
     border-bottom: none;
   }
 }
-
 
     html, body { height: 100%; width: 100%; overflow: hidden; }
     .quarto-dashboard-wrapper { display: flex; flex-direction: column; height: 100vh; width: 100%; overflow: hidden; }
@@ -984,49 +1038,70 @@ input[type="range"].decade-slider::-webkit-slider-thumb {
     <div id="page-factsheet" class="page-pane"><div style="overflow-y:auto;height:100%;width:100%;">
   <div class="editorial-container">
     <header class="editorial-header">
-      <div class="editorial-kicker">Biodiversity of the Blue Ocean (BBO) · AGELESS Fact Sheet</div>
-      <h1>Dynamic Approaches Enrich Marine Protection Under Climate Change</h1>
-      <p class="editorial-subtitle">Implications for the UN High Seas Treaty (BBNJ Agreement)</p>
+      <div class="editorial-kicker">Biodiversity of the Blue Ocean Research Programme · BBO Factsheet (Nov 2026)</div>
+      <h1>Climate change alters the context for marine biodiversity protection</h1>
+      <p class="editorial-subtitle">Implications for the implementation of the BBNJ Agreement</p>
     </header>
 
-    <div class="stat-strip-clean">
-      <div class="stat-strip-item">
-        <div class="stat-strip-num">85%</div>
-        <div class="stat-strip-desc">of marine areas may undergo substantial biodiversity change by 2100 (medium emissions)<sup>5</sup></div>
+    <div class="soa-strip">
+      <div class="soa-card">
+        <div class="soa-head">
+          <div class="soa-label">Situation</div>
+          <div class="soa-title">Climate change causes major marine biodiversity shifts</div>
+        </div>
+        <div class="soa-body">
+          <strong>Climate change impacts</strong> like ocean warming cause spatial <strong>shifts in marine biodiversity</strong> which will continue for at least a century.
+        </div>
       </div>
-      <div class="stat-strip-item">
-        <div class="stat-strip-num">22% / 43%</div>
-        <div class="stat-strip-desc">of high-seas EBSAs lose &gt;50% of their original habitat by 2100 (medium / high emissions)<sup>3</sup></div>
+
+      <div class="soa-card">
+        <div class="soa-head">
+          <div class="soa-label">Objective</div>
+          <div class="soa-title">Marine biodiversity protection needs to add climate-smart, dynamic characteristics to static ones</div>
+        </div>
+        <div class="soa-body">
+          <strong>Static protection</strong> of marine biodiversity can <strong>alleviate some of these impacts</strong>, but <strong>dynamic, climate-smart</strong> area-based management tools (<strong>ABMTs</strong>) <strong>significantly increase the chance of protection success</strong> in many areas.
+        </div>
       </div>
-      <div class="stat-strip-item">
-        <div class="stat-strip-num">0 / 67</div>
-        <div class="stat-strip-desc">analysed high-seas EBSAs sustain current habitat conditions across scenarios<sup>3</sup></div>
-      </div>
-      <div class="stat-strip-item">
-        <div class="stat-strip-num">4.7%</div>
-        <div class="stat-strip-desc">of climate actions in existing MPA management plans directly address biodiversity<sup>10</sup></div>
+
+      <div class="soa-card">
+        <div class="soa-head">
+          <div class="soa-label">Action</div>
+          <div class="soa-title">Protection borders may need to change to follow biodiversity shifts</div>
+        </div>
+        <div class="soa-body">
+          <strong>No ABMT reduces the need for climate mitigation</strong> — reducing greenhouse gas emissions slows habitat loss and species displacement.
+        </div>
       </div>
     </div>
 
     <section class="editorial-section">
-      <h2>Why This Matters Now</h2>
+      <h2>Why this matters now</h2>
       <p>
-        <strong>Climate change has become a key threat to marine biodiversity</strong> because it alters where species can persist, reshapes ecological communities, and limits whether fixed protection measures remain effective over time.<sup>1,2</sup> BBO and AGELESS scientists<sup>3</sup> show how climate change transforms habitat conditions in Ecologically or Biologically Significant Marine Areas (<strong>EBSAs</strong>)—prime candidates for protection in the high seas under the <strong>BBNJ Agreement</strong>.<sup>4</sup>
+        <strong>Climate change</strong> has become a <strong>key threat</strong> to <strong>marine biodiversity</strong> because it changes where species can exist, reorganises ecosystems, and limits whether existing protection measures remain effective over time.<sup>1,2</sup> <strong>Marine biodiversity redistribution</strong> due to climate change is a <strong>global phenomenon</strong> rather than a site-specific exception (Fig. 1, left).<sup>3</sup>
       </p>
-      <ul>
-        <li><strong>Changing ocean temperatures</strong> are already redistributing marine biodiversity and will continue to do so for at least a century.</li>
-        <li><strong>Dynamic, climate-smart Area-Based Management Tools (ABMTs)</strong> significantly increase protection effectiveness compared to static boundaries alone.</li>
-        <li><strong>Spatial protection complements—but never replaces—climate mitigation</strong>, which remains essential to slow habitat loss and ecological displacement.</li>
-      </ul>
+      <p>
+        BBO-scientists<sup>4</sup> show that <strong>climate change also alters habitat conditions</strong> in Ecologically or Biologically Significant Marine Areas (<strong>EBSAs</strong>; Fig. 1, right), which are likely <strong>first candidates</strong> for protection in the high seas under the <strong>BBNJ agreement</strong>.<sup>5</sup>
+      </p>
     </section>
 
     <section class="editorial-section">
-      <h2>What Climate Change Is Doing to Biodiversity</h2>
+      <h2>What climate change is doing to biodiversity</h2>
       <p>
-        Marine species can acclimate, shift their ranges, or decline in response to warming, and biodiversity responses often lag behind physical climate change.<sup>1,2</sup> Long-term palaeoecological and contemporary records reveal spatially variable turnover across latitudes and unequal extinction risk—meaning short observational records may underestimate the scale of restructuring ahead.<sup>6,7</sup>
+        Marine species and communities can <strong>acclimate, move, or decline</strong> in response to environmental changes, and <strong>biodiversity responses often lag behind climate-driven changes, especially species bound to the seafloor</strong>.<sup>1,2</sup>
+      </p>
+      <p>
+        Long-term, palaeoecological, and contemporary evidence indicates spatially variable change, species loss and gain across latitudes, delayed species responses, and unequal extinction risk, meaning that <strong>biodiversity change may continue even when climate change slows down or even stops</strong>.<sup>6,7</sup>
+      </p>
+    </section>
+
+    <section class="editorial-section">
+      <h2>Climate change impacts in EBSAs</h2>
+      <p>
+        BBO-scientists<sup>4</sup> assessed <strong>67 pelagic EBSAs</strong> and found that <strong>the stability of habitat conditions declines sharply with rising greenhouse gas emissions</strong>. By 2100, <strong>94%</strong> of analysed EBSAs retain at least half of their original habitat conditions under low emissions, but only <strong>77.6%</strong> do so under medium emissions and <strong>56.7%</strong> under high emissions (Fig. 1).
       </p>
       <div class="editorial-callout">
-        <strong>High-Seas Assessment (67 ABNJ EBSAs):</strong> By 2100, the share of EBSAs retaining at least half of their original habitat conditions drops from <strong>94.0%</strong> under low emissions (SSP1-2.6) to <strong>77.6%</strong> under intermediate emissions (SSP2-4.5) and <strong>56.7%</strong> under high emissions (SSP3-7.0).<sup>3</sup>
+        <strong>Polar EBSAs</strong> are especially vulnerable, and <strong>none retain their current habitat conditions in any scenario</strong>.<sup>4</sup>
       </div>
     </section>
 
@@ -1036,23 +1111,36 @@ input[type="range"].decade-slider::-webkit-slider-thumb {
         <img src="assets/img/global_ssp_ebsa_change_3panel.jpg" alt="Global high-seas EBSA habitat suitability by 2100 under SSP1-2.6, SSP2-4.5, and SSP3-7.0" style="max-height:480px;" />
       </div>
       <figcaption>
-        <strong>Figure 1.</strong> Projected climate-driven change in marine species composition across RCP2.6, RCP4.5, and RCP8.5 (left; Hodapp et al. 2023<sup>5</sup>) alongside projected high-seas EBSA habitat suitability by 2100 across SSP1-2.6, SSP2-4.5, and SSP3-7.0 (right; Reddin et al.<sup>3</sup>). Darker colours indicate greater departure from baseline habitat conditions.
+        <strong>Figure 1.</strong> Projected climate-driven biodiversity change in marine species composition across RCP2.6, RCP4.5, and RCP8.5 (left; Hodapp et al. 2023<sup>3</sup>) alongside projected change in habitat conditions in high-seas EBSAs by 2100 across SSP1-2.6, SSP2-4.5, and SSP3-7.0 (right; Reddin et al.<sup>4</sup>). Darker colours indicate a greater change from baseline habitat conditions and therefore a greater risk of biodiversity change.
       </figcaption>
     </figure>
 
     <section class="editorial-section">
-      <h2>Implications for Protection &amp; Climate-Smart ABMTs</h2>
+      <h2>Implications for Protection</h2>
       <p>
-        Climate mitigation and biodiversity conservation cannot be treated separately.<sup>9</sup> For BBNJ implementation, climate change should be integrated into protection design, review, and monitoring from the outset—combining larger, more resilient static areas with dynamic tools such as mobile zones and stepping stones (Figure 2).<sup>3,8</sup>
+        Taken together, these findings show that <strong>climate mitigation and biodiversity protection cannot be treated separately</strong>.<sup>8</sup> Climate mitigation reduces habitat loss and slows displacement, whereas higher emissions increase the mismatch between fixed protected areas and the biodiversity they were designed to conserve.
+      </p>
+      <p>
+        For <strong>BBNJ implementation</strong>, this means climate change should be built into <strong>protection design, review, and monitoring</strong> from the start, with more emphasis on <strong>climate-smart, dynamic approaches</strong> (Fig. 2).<sup>9</sup>
       </p>
     </section>
 
     <figure class="editorial-figure">
       <img src="assets/img/climate_smart_abmt_examples.png" alt="Climate-smart ABMT examples (Lotze 2021)" style="max-height:290px;margin:0 auto;" />
       <figcaption>
-        <strong>Figure 2.</strong> Climate-smart Area-Based Management Tool (ABMT) concepts: <strong>MPA</strong> = Marine Protected Area, <strong>MZ</strong> = Mobile Zones, <strong>SS</strong> = Stepping Stone (adapted from Lotze 2021<sup>8</sup>).
+        <strong>Figure 2.</strong> Climate-smart area-based management tool (ABMT) examples: <strong>MPA</strong> = Marine Protected Area, <strong>MZ</strong> = Mobile Zones, <strong>SS</strong> = Stepping Stone (adapted from Lotze 2021<sup>9</sup>).
       </figcaption>
     </figure>
+
+    <section class="editorial-section">
+      <h2>Climate-smart dynamic ABMTs</h2>
+      <p>
+        <strong>Climate-smart dynamic area-based management tools (ABMTs) significantly increase the chance of protection success</strong> in many areas. Static protection is still suitable for stable areas, which can serve as climate refugia.<sup>9</sup> <strong>Dynamic tools</strong> such as seasonal closures and migration corridors are potentially effective for ephemeral features and migratory species.
+      </p>
+      <p>
+        <strong>Adaptive protection networks</strong> incorporating stepping stones, corridors, and adaptive buffers around protected areas can protect the biodiversity of high-change regions in the long-term. As strict protection enhances resilience,<sup>10</sup> <strong>fully protected areas</strong> are useful in regions where biodiversity is already under high pressure from climate change and other stressors.
+      </p>
+    </section>
 
     <section class="editorial-section">
       <h2>Global EBSA Categories &amp; Spatial Dynamics</h2>
@@ -1069,17 +1157,18 @@ input[type="range"].decade-slider::-webkit-slider-thumb {
     </figure>
 
     <details class="editorial-details">
-      <summary>References (9)</summary>
+      <summary>References (10)</summary>
       <ol>
-        <li><strong>Hillebrand H, et al. (2026).</strong> Towards a Broader Perspective on Marine Biodiversity Change. <em>Marine Biodiversity</em> 56(1): 1. <a href="https://doi.org/10.1007/s12526-025-01587-0" target="_blank">doi:10.1007/s12526-025-01587-0</a></li>
-        <li><strong>Pinsky ML, et al. (2025).</strong> Warming and cooling catalyse widespread temporal turnover in biodiversity. <em>Nature</em> 638, 995–999. <a href="https://doi.org/10.1038/s41586-024-08456-z" target="_blank">doi:10.1038/s41586-024-08456-z</a></li>
-        <li><strong>Reddin CJ, et al. (in review).</strong> Climate change will displace habitats prioritised for marine protected areas in the high seas. <em>Preprint</em>: <a href="https://doi.org/10.21203/rs.3.rs-10333137/v1" target="_blank">doi:10.21203/rs.3.rs-10333137/v1</a></li>
-        <li><strong>CBD (2026).</strong> Ecologically or Biologically Significant Marine Areas (EBSAs). Convention on Biological Diversity. <a href="https://www.cbd.int/ebsa/" target="_blank">https://www.cbd.int/ebsa/</a></li>
-        <li><strong>Hodapp D, et al. (2023).</strong> Climate change disrupts core habitats of marine species. <em>Global Change Biology</em> 29(12), 3304–3317. <a href="https://doi.org/10.1111/gcb.16612" target="_blank">doi:10.1111/gcb.16612</a></li>
-        <li><strong>Strack T, et al. (2024).</strong> Coherent response of zoo- and phytoplankton assemblages to global warming since the Last Glacial Maximum. <em>Global Ecology and Biogeography</em> 33, e13841.</li>
-        <li><strong>Lewandowska AM, et al. (2020).</strong> Scale dependence of temporal biodiversity change in modern and fossil marine plankton. <em>Global Ecology and Biogeography</em> 29: 1008–1019.</li>
-        <li><strong>Lotze H (2021).</strong> Marine biodiversity conservation. <em>Current Biology</em> 31, R1190–R1195.</li>
-        <li><strong>Pörtner HO, et al. (2023).</strong> Overcoming the coupled climate and biodiversity crises and their societal impacts. <em>Science</em> 380, eabl4881.</li>
+        <li><strong>Hillebrand H, et al. (2026).</strong> Towards a Broader Perspective on Marine Biodiversity Change. <em>Marine Biodiversity</em> 56(1): 1. <a href="https://doi.org/10.1007/s12526-025-01587-0" target="_blank">https://doi.org/10.1007/s12526-025-01587-0</a></li>
+        <li><strong>Pinsky ML, et al. (2025).</strong> Warming and cooling catalyse widespread temporal turnover in biodiversity. <em>Nature</em> 638, 995–999. <a href="https://doi.org/10.1038/s41586-024-08456-z" target="_blank">https://doi.org/10.1038/s41586-024-08456-z</a></li>
+        <li><strong>Hodapp D, et al. (2023).</strong> Climate change disrupts core habitats of marine species. <em>Global Change Biology</em> 29(12), 3304–3317. <a href="https://doi.org/10.1111/gcb.16612" target="_blank">https://doi.org/10.1111/gcb.16612</a></li>
+        <li><strong>Reddin CJ, et al. (submitted).</strong> Climate change will displace habitats prioritised for marine protected areas in the high seas. <em>Preprint</em>: <a href="https://doi.org/10.21203/rs.3.rs-10333137/v1" target="_blank">https://doi.org/10.21203/rs.3.rs-10333137/v1</a></li>
+        <li><strong>CBD (2026).</strong> Ecologically or Biologically Significant Marine Areas (EBSAs). Convention on Biological Diversity. Retrieved August 12, 2026, from <a href="https://www.cbd.int/ebsa/" target="_blank">https://www.cbd.int/ebsa/</a></li>
+        <li><strong>Strack T, et al. (2024).</strong> Coherent response of zoo- and phytoplankton assemblages to global warming since the Last Glacial Maximum. <em>Global Ecology and Biogeography</em> 33, e13841. <a href="https://doi.org/10.1111/geb.13841" target="_blank">https://doi.org/10.1111/geb.13841</a></li>
+        <li><strong>Lewandowska AM, et al. (2020).</strong> Scale dependence of temporal biodiversity change in modern and fossil marine plankton. <em>Global Ecology and Biogeography</em> 29: 1008–1019. <a href="https://doi.org/10.1111/geb.13078" target="_blank">https://doi.org/10.1111/geb.13078</a></li>
+        <li><strong>Pörtner HO, et al. (2023).</strong> Overcoming the coupled climate and biodiversity crises and their societal impacts. <em>Science</em> 380, eabl4881. <a href="https://www.science.org/doi/10.1126/science.abl4881" target="_blank">https://www.science.org/doi/10.1126/science.abl4881</a></li>
+        <li><strong>Lotze H (2021).</strong> Marine biodiversity conservation. <em>Current Biology</em> 31, R1190–R1195. <a href="https://doi.org/10.1016/j.cub.2021.06.084" target="_blank">https://doi.org/10.1016/j.cub.2021.06.084</a></li>
+        <li><strong>Grorud-Colvert K, et al. (2021).</strong> The MPA Guide: A framework to achieve global goals for the ocean. <em>Science</em>. <a href="https://doi.org/10.1126/science.abf0861" target="_blank">https://doi.org/10.1126/science.abf0861</a></li>
       </ol>
     </details>
   </div>
