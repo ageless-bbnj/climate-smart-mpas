@@ -1,29 +1,58 @@
-# climate-smart-mpas
+# Climate-smart marine protected areas
 
-An interactive dashboard visualizing climate-smart, dynamic Marine Protected Areas (MPAs) in the high seas. It explores how Ecologically or Biologically Significant Areas (EBSAs) will geographically shift due to climate change. Developed for the AGELESS project to support the BBNJ framework.
+Website for decision makers: how climate change is projected to alter habitat conditions in 67 ecologically or biologically significant marine areas (EBSAs), and what this means for planning protected areas under the BBNJ Agreement.
 
-## Related Publication
-This dashboard is the companion visualization tool for our manuscript:
+It accompanies the preprint
 
-> **"Climate change will displace habitats prioritised for marine protected areas in the high seas"**  
-> *(Currently under review)*
+> Reddin et al. (2026). *Climate change will displace habitats prioritised for marine protected areas in the high seas.* Research Square. https://doi.org/10.21203/rs.3.rs-10333137/v1
 
-Developed as part of the [AGELESS project](https://hifmb.de/research/projects/ageless-project/)
+and is part of the [AGELESS project](https://hifmb.de/research/projects/ageless-project/).
 
----
+## How the site is built
 
-## Developer Notes: Connecting the External 16 GB XYZ Map-Tile Server
+It is a static site without a build tool. Edit the files in the main folder, then copy them to `docs/`, the folder GitHub Pages serves.
 
-To keep the GitHub repository lightweight for GitHub Pages (`docs/`), precomputed high-resolution habitat suitability rasters across all 67 high-seas EBSAs, climate scenarios (`ssp126`, `ssp245`, `ssp370`), and decades (`2010`–`2100`) can be hosted on an external server as standard Web Mercator (`EPSG:3857`) XYZ tiles:
+| File | Content |
+|---|---|
+| `index.html` | All texts and the page structure |
+| `styles.css` | Design |
+| `app.js` | Map, area list, charts and navigation |
+| `assets/data/ebsa_data.js` | Numbers and outlines (generated) |
+| `assets/ebsa_overlays/` | Habitat maps (generated) |
 
-```text
-https://<tile-server-domain>/xyz/{ebsa}/{scenario}/{decade}/{z}/{x}/{y}.png
-```
+To look at it locally:
 
-In [`index.qmd`](index.qmd), the Leaflet controller automatically checks `window.AGELESS_TILE_SERVER`. Once your external tile server is online, set:
+    python3 -m http.server 8000
 
-```js
-window.AGELESS_TILE_SERVER = "https://your-tile-server.org/xyz";
-```
+and open http://localhost:8000. To publish, run
 
-and the **Decade beginning** slider (`2010`–`2100`), **EBSA**, and **Scenario** selectors will dynamically stream the corresponding XYZ tile layers into Leaflet.
+    sh scripts/publish.sh
+
+then commit and push.
+
+## Updating the data
+
+The scripts need the source files in `_private_data/`, which is not part of the repository.
+
+    Rscript scripts/build_ebsa_assets.R    # habitat maps from the source figures, about 1 minute
+    Rscript scripts/build_site_data.R      # numbers from Table S7, outlines, overview map
+
+- English area names are in `scripts/ebsa_names.csv`.
+- After replacing maps, raise the number behind `?v=` in `app.js` (`mapUrl`), so that browsers load the new files.
+- `build_site_data.R` stops if the headline numbers change (63, 52 and 38 of 67 areas; 23 stable, 34 changing, 10 likely lost). Then update the texts in `index.html` as well.
+
+## Planning outlook
+
+| Outlook | Rule (suitable area in the 2090s relative to the 2010s) |
+|---|---|
+| Stable | more than 87.5% left under SSP3-7.0 |
+| Likely lost | less than 10% left under SSP2-4.5 |
+| Changing | all others |
+
+## Habitat centres
+
+The site does not show the shift of the habitat centre. The centres in the source table have to be checked first.
+
+## Sources
+
+Outlines of land: Natural Earth (public domain). Map library: Leaflet.

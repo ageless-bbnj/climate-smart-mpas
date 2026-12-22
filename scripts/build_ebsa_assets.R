@@ -1,277 +1,170 @@
 #!/usr/bin/env Rscript
+# ---------------------------------------------------------------------------
+# Step 1 of 2: habitat map overlays
+#
+# Cuts the map area out of the source figures in _private_data/EBSA_pics and
+# re-projects it to Web Mercator so that Leaflet can place it on a map.
+#
+#   Rscript scripts/build_ebsa_assets.R            all EBSAs
+#   Rscript scripts/build_ebsa_assets.R NEA_14 ... only these
+#
+# Writes  assets/ebsa_overlays/<code>/{modern,<ssp>_<decade>}.webp
+#         assets/data/overlay_bounds.json
+# Then run scripts/build_site_data.R and scripts/publish.sh.
+#
+# Placement: the figures are terra plots with the colour bar on the right. The
+# map area is the box between the FIRST and SECOND long vertical line; the
+# third and fourth lines are the colour bar and must not be included. The
+# geographic extent of the box is read from the axis ticks, not assumed.
+# ---------------------------------------------------------------------------
 suppressPackageStartupMessages({
   library(png)
   library(jsonlite)
-  library(readxl)
   library(parallel)
 })
 
 MERC_MAX_LAT <- 85.05112878
-merc_y <- function(lat) {
-  lat_c <- pmax(-MERC_MAX_LAT, pmin(MERC_MAX_LAT, lat))
-  log(tan(pi / 4 + (lat_c * pi / 180) / 2))
+OUT_W   <- c(region = 720L, globe = 1380L)   # overlay width in pixels
+SSPS    <- c("126", "245", "370")    # the scenarios analysed in the paper
+DECADES <- seq(2020, 2090, by = 10)
+LAND    <- c(214, 219, 224) / 255    # colour for cells without ocean data
+
+merc_y     <- function(lat) log(tan(pi / 4 + lat * pi / 360))
+merc_y_inv <- function(y) (2 * atan(exp(y)) - pi / 2) * 180 / pi
+
+runs <- function(i) {                # consecutive indices -> start/end pairs
+  if (!length(i)) return(matrix(0, 0, 2))
+  t(sapply(split(i, cumsum(c(1, diff(i) > 1))), range))
 }
 
 extract_coords <- function(geom) {
-  coords <- list()
-  rec <- function(x) {
-    if (is.list(x) && length(x) >= 2 && is.numeric(x[[1]]) && is.numeric(x[[2]])) {
-      coords[[length(coords) + 1]] <<- c(x[[1]], x[[2]])
-    } else if (is.list(x)) {
-      for (el in x) rec(el)
-    }
-  }
-  rec(geom$coordinates)
-  do.call(rbind, coords)
+  v <- unlist(geom$coordinates)
+  matrix(v, ncol = 2, byrow = TRUE)
 }
 
-# Normalize polygon coordinates to [-180, 180] for GeoJSON
-normalize_coords_rec <- function(x) {
-  if (is.list(x) && length(x) >= 2 && is.numeric(x[[1]]) && is.numeric(x[[2]])) {
-    lon <- x[[1]]
-    if (lon > 180) lon <- lon - 360
-    if (lon < -180) lon <- lon + 360
-    return(list(lon, x[[2]]))
-  } else if (is.list(x)) {
-    return(lapply(x, normalize_coords_rec))
-  }
-  x
+# Pixel position of the map box and of the axis ticks ------------------------
+read_frame <- function(img) {
+  black <- img[, , 1] < 0.05 & img[, , 2] < 0.05 & img[, , 3] < 0.05
+  rs <- rowSums(black[, 1:1505])
+  yl <- runs(which(rs > 0.95 * max(rs)))
+  top <- yl[1, ]; bottom <- yl[nrow(yl), ]
+  xl <- runs(which(colMeans(black[round(mean(top)):round(mean(bottom)), ]) > 0.98))
+  stopifnot(nrow(xl) == 4)           # map left, map right, colour bar x 2
+  left <- xl[1, ]; right <- xl[2, ]
+
+  grey <- function(p) abs(p[, , 1] - p[, , 2]) < 0.02 & abs(p[, , 2] - p[, , 3]) < 0.02 &
+                      p[, , 1] > 0.6 & p[, , 1] < 0.85
+  tx <- runs(which(colMeans(grey(img[bottom[2] + 5:12, , 1:3])) > 0.9))
+  ty <- runs(which(rowMeans(grey(img[, left[1] - 12:5, 1:3])) > 0.9))
+  tx <- if (nrow(tx)) rowMeans(tx) else numeric(0)
+  ty <- if (nrow(ty)) rowMeans(ty) else numeric(0)
+  x0 <- mean(left); x1 <- mean(right); y0 <- mean(top); y1 <- mean(bottom)
+  list(x0 = x0, x1 = x1, y0 = y0, y1 = y1,
+       inner = c(left[2] + 1, right[1] - 1, top[2] + 1, bottom[1] - 1),
+       tx = tx[tx > x0 - 1.5 & tx < x1 + 1.5], ty = ty[ty > y0 - 1.5 & ty < y1 + 1.5])
 }
 
-get_plot_frame <- function(png_path) {
-  img <- readPNG(png_path)
-  blk <- (img[, , 1] < 0.05) & (img[, , 2] < 0.05) & (img[, , 3] < 0.05)
-  rs <- rowSums(blk[, 1:1550])
-  cs <- colSums(blk[, 1:1550])
-  y_lines <- which(rs > 400)
-  x_lines <- which(cs > 150)
-  list(
-    y_top = min(y_lines) + 2L,
-    y_bot = max(y_lines) - 2L,
-    x_left = min(x_lines) + 2L,
-    x_right = max(x_lines) - 2L
-  )
-}
-
-compute_ebsa_bbox <- function(m_coords, frame, d_m = 2500000) {
-  lon <- m_coords[, 1]
-  lat <- m_coords[, 2]
-  R <- 6371007
-  delta <- d_m / R
-  delta_deg <- delta * 180 / pi
-  ymin <- max(-90, min(lat) - delta_deg)
-  ymax <- min(90, max(lat) + delta_deg)
-
-  w_px <- frame$x_right - frame$x_left
-  h_px <- frame$y_bot - frame$y_top
-  asp_px <- w_px / h_px
-
+# Rough extent (EBSA + 2,500 km buffer, as in the paper), only used to know
+# which round number each axis tick stands for --------------------------------
+rough_extent <- function(xy, fr, d_m = 2500000) {
+  delta <- d_m / 6371007
+  lat <- xy[, 2]; lon <- xy[, 1]
+  ymin <- max(-90, min(lat) - delta * 180 / pi)
+  ymax <- min(90, max(lat) + delta * 180 / pi)
   dlon <- asin(pmin(1, sin(delta) / pmax(1e-6, cos(lat * pi / 180)))) * 180 / pi
-  xmin <- min(lon - dlon)
-  xmax <- max(lon + dlon)
-
-  is_360 <- (max(lon) > 180)
-  mid_lat <- (ymin + ymax) / 2
-  asp_360 <- (360 * cos(mid_lat * pi / 180)) / (ymax - ymin)
-  asp_buf <- ((xmax - xmin) * cos(mid_lat * pi / 180)) / (ymax - ymin)
-
-  wrap_360 <- FALSE
-  if (abs(asp_px - asp_360) < abs(asp_px - asp_buf) && asp_px > 2.4) {
-    xmin <- 0
-    xmax <- 360
-    wrap_360 <- TRUE
-  } else if (is_360) {
-    if (xmin < 0 || xmax > 360 || (xmax - xmin) >= 359) {
-      xmin <- 0
-      xmax <- 360
-      wrap_360 <- TRUE
-    } else {
-      # shift [0, 360] -> [-180, 180] if both > 180
-      if (xmin >= 180) {
-        xmin <- xmin - 360
-        xmax <- xmax - 360
-      } else if (xmax > 180) {
-        # crosses 180 without spanning full 360 -> keep [0, 360] wrap? Actually check
-        xmin <- xmin - 360
-        xmax <- xmax - 360
-      }
-    }
+  xmin <- min(lon - dlon); xmax <- max(lon + dlon)
+  asp_px <- (fr$x1 - fr$x0) / (fr$y1 - fr$y0)
+  k <- cos((ymin + ymax) / 2 * pi / 180) / (ymax - ymin)
+  globe <- asp_px > 2.4 && abs(asp_px - 360 * k) < abs(asp_px - (xmax - xmin) * k)
+  if (globe || (max(lon) > 180 && (xmin < 0 || xmax > 360 || xmax - xmin >= 359))) {
+    xmin <- 0; xmax <- 360; globe <- TRUE
+  } else if (max(lon) > 180) {
+    xmin <- xmin - 360; xmax <- xmax - 360
   } else {
-    xmin <- max(-180, xmin)
-    xmax <- min(180, xmax)
+    xmin <- max(-180, xmin); xmax <- min(180, xmax)
   }
-
-  list(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax, wrap_360 = wrap_360)
+  list(x = c(xmin, xmax), y = c(ymax, ymin), globe = globe)
 }
 
-process_overlay_png <- function(src_png, out_webp, frame, bb, max_w = 720L) {
-  img <- readPNG(src_png)
-  crop <- img[frame$y_top:frame$y_bot, frame$x_left:frame$x_right, , drop = FALSE]
-  h <- dim(crop)[1]
-  w <- dim(crop)[2]
-
-  # If 0..360 global width, shift [180, 360] to left and [0, 180] to right -> [-180, 180]
-  if (bb$wrap_360) {
-    half <- as.integer(floor(w / 2))
-    crop <- abind_cols <- crop[, c((half + 1):w, 1:half), , drop = FALSE]
-  }
-
-  alpha <- matrix(1.0, nrow = h, ncol = w)
-  is_white <- (crop[, , 1] > 0.97) & (crop[, , 2] > 0.97) & (crop[, , 3] > 0.97)
-  alpha[is_white] <- 0.0
-
-  ymin_c <- max(-MERC_MAX_LAT, bb$ymin)
-  ymax_c <- min(MERC_MAX_LAT, bb$ymax)
-  my_min <- merc_y(ymin_c)
-  my_max <- merc_y(ymax_c)
-
-  out_w <- min(max_w, w)
-  lon_span <- if (bb$wrap_360) 360 else (bb$xmax - bb$xmin)
-  dlon_rad <- lon_span * pi / 180
-  out_h <- max(20L, as.integer(round(out_w * (my_max - my_min) / dlon_rad)))
-
-  ys_out <- seq(my_max, my_min, length.out = out_h)
-  lats_out <- (2 * atan(exp(ys_out)) - pi / 2) * 180 / pi
-  src_rows <- pmin(h, pmax(1L, as.integer(round(1 + (bb$ymax - lats_out) / (bb$ymax - bb$ymin) * (h - 1)))))
-  src_cols <- pmin(w, pmax(1L, as.integer(round(seq(1, w, length.out = out_w)))))
-
-  out <- array(0, dim = c(out_h, out_w, 4))
-  for (ch in 1:3) {
-    out[, , ch] <- crop[src_rows, src_cols, ch]
-  }
-  out[, , 4] <- alpha[src_rows, src_cols]
-
-  tmp_png <- tempfile(fileext = ".png")
-  writePNG(out, tmp_png)
-  system2("cwebp", c("-q", "80", "-alpha_q", "90", tmp_png, "-o", out_webp, "-quiet"))
-  unlink(tmp_png)
+calibrate <- function(px, p0, p1, v) {   # v = rough values at p0 and p1
+  steps <- c(1, 2, 5, 10, 20, 50)
+  k  <- (v[2] - v[1]) / (p1 - p0)
+  st <- steps[which.min(abs(log(steps / (abs(k) * mean(diff(px))))))]
+  val <- round((v[1] + (px - p0) * k) / st) * st
+  f <- lm(val ~ px)
+  stopifnot(max(abs(resid(f))) < 0.06)
+  unname(predict(f, data.frame(px = c(p0, p1))))
 }
 
-process_static_png <- function(src_png, out_webp, target_w = 750L) {
-  system2("cwebp", c("-q", "82", "-resize", as.character(target_w), "0", src_png, "-o", out_webp, "-quiet"))
-}
-
-codes <- read.csv("_private_data/EBSAcodesABNJ.csv")$x
-xlsx_df <- read_excel("_private_data/EBSAoutputData.xlsx", sheet = 1)
-
-dir.create("docs/assets/ebsa_overlays", recursive = TRUE, showWarnings = FALSE)
-dir.create("docs/assets/ebsa_static", recursive = TRUE, showWarnings = FALSE)
-dir.create("docs/assets/data", recursive = TRUE, showWarnings = FALSE)
-dir.create("assets/ebsa_overlays", recursive = TRUE, showWarnings = FALSE)
-dir.create("assets/ebsa_static", recursive = TRUE, showWarnings = FALSE)
-dir.create("assets/data", recursive = TRUE, showWarnings = FALSE)
-
-cat("Processing", length(codes), "EBSAs using", detectCores(), "cores...\n")
-
-results <- mclapply(codes, function(code) {
-  ebsa_dir <- file.path("_private_data/EBSA_pics", code)
-  gj_path <- file.path(ebsa_dir, paste0(code, ".geojson"))
-  gj <- fromJSON(gj_path, simplifyVector = FALSE)
-  feat <- gj$features[[1]]
-  props <- feat$properties
-
-  m_coords <- extract_coords(feat$geometry)
-  modern_png <- file.path(ebsa_dir, paste0(code, "modernimage.png"))
-  frame <- get_plot_frame(modern_png)
-  bb <- compute_ebsa_bbox(m_coords, frame)
-
-  # Normalized polygon center for map zoom
-  norm_lon <- m_coords[, 1]
-  norm_lon <- ifelse(norm_lon > 180, norm_lon - 360, norm_lon)
-  # Handle antimeridian split for center calculation
-  if (max(norm_lon) - min(norm_lon) > 180) {
-    pos_lon <- ifelse(norm_lon < 0, norm_lon + 360, norm_lon)
-    c_lon <- mean(pos_lon)
-    if (c_lon > 180) c_lon <- c_lon - 360
+get_extent <- function(xy, fr) {
+  r <- rough_extent(xy, fr)
+  x <- if (r$globe) c(0, 360) else calibrate(fr$tx, fr$x0, fr$x1, r$x)
+  if (length(fr$ty) >= 2) {
+    y <- calibrate(fr$ty, fr$y0, fr$y1, r$y)
   } else {
-    c_lon <- mean(norm_lon)
+    # One tick only: use the fixed aspect ratio of the plot (1 / cos(mid latitude))
+    tick <- round((r$y[1] + (fr$ty[1] - fr$y0) * diff(r$y) / (fr$y1 - fr$y0)) / 50) * 50
+    share <- (fr$ty[1] - fr$y0) / (fr$y1 - fr$y0)
+    ratio <- (fr$y1 - fr$y0) / (fr$x1 - fr$x0) * diff(x)
+    gap <- function(span) span - ratio * cos((tick + span * (share - 0.5)) * pi / 180)
+    span <- uniroot(gap, c(5, 170))$root
+    y <- c(tick + span * share, tick - span * (1 - share))
   }
-  c_lat <- mean(m_coords[, 2])
+  list(w = x[1], e = x[2], n = min(90, y[1]), s = max(-90, y[2]),
+       n_raw = y[1], s_raw = y[2], globe = r$globe,
+       check = max(abs(c(x - r$x, y - r$y))))
+}
 
-  # Leaflet bounds [[ymin_c, xmin_l], [ymax_c, xmax_l]]
-  xmin_l <- if (bb$wrap_360) -180 else bb$xmin
-  xmax_l <- if (bb$wrap_360) 180 else bb$xmax
-  ymin_c <- max(-MERC_MAX_LAT, bb$ymin)
-  ymax_c <- min(MERC_MAX_LAT, bb$ymax)
+write_overlay <- function(src, out, fr, ex) {
+  img <- readPNG(src)[, , 1:3]
+  n <- min(MERC_MAX_LAT, ex$n); s <- max(-MERC_MAX_LAT, ex$s)
+  w <- OUT_W[[if (ex$globe) "globe" else "region"]]
+  h <- round(w * (merc_y(n) - merc_y(s)) / ((ex$e - ex$w) * pi / 180))
+  lat <- merc_y_inv(seq(merc_y(n), merc_y(s), length.out = 2 * h + 1)[2 * seq_len(h)])
+  lon <- ex$w + (seq_len(w) - 0.5) / w * (ex$e - ex$w)
+  px <- fr$x0 + (lon - ex$w) / (ex$e - ex$w) * (fr$x1 - fr$x0)
+  py <- fr$y0 + (ex$n_raw - lat) / (ex$n_raw - ex$s_raw) * (fr$y1 - fr$y0)
+  px <- pmin(fr$inner[2], pmax(fr$inner[1], round(px)))
+  py <- pmin(fr$inner[4], pmax(fr$inner[3], round(py)))
+  o <- img[py, px, ]
+  land <- o[, , 1] > 0.97 & o[, , 2] > 0.97 & o[, , 3] > 0.97
+  for (ch in 1:3) { p <- o[, , ch]; p[land] <- LAND[ch]; o[, , ch] <- p }
+  tmp <- tempfile(fileext = ".png")
+  writePNG(o, tmp)
+  st <- system2("cwebp", c("-q", "75", "-m", "6", tmp, "-o", out, "-quiet"))
+  unlink(tmp)
+  if (st != 0) stop("cwebp failed: ", out)
+}
 
-  # Process all 33 overlays
-  out_ov_dir <- file.path("docs/assets/ebsa_overlays", code)
-  dir.create(out_ov_dir, recursive = TRUE, showWarnings = FALSE)
-  process_overlay_png(modern_png, file.path(out_ov_dir, "modern.webp"), frame, bb)
+# ---------------------------------------------------------------------------
+all_codes <- read.csv("_private_data/EBSAcodesABNJ.csv")$x
+codes <- commandArgs(trailingOnly = TRUE)
+if (!length(codes)) codes <- all_codes
 
-  ssps <- c("126", "245", "370", "585")
-  decs <- seq(2020, 2090, by = 10)
-  for (s in ssps) {
-    for (d in decs) {
-      src_p <- file.path(ebsa_dir, sprintf("%s_SSP%s_%dimage.png", code, s, d))
-      out_w <- file.path(out_ov_dir, sprintf("%s_%d.webp", s, d))
-      process_overlay_png(src_p, out_w, frame, bb)
-    }
-  }
+res <- mclapply(codes, function(code) {
+  dir <- file.path("_private_data/EBSA_pics", code)
+  gj <- fromJSON(file.path(dir, paste0(code, ".geojson")), simplifyVector = FALSE)
+  baseline <- file.path(dir, paste0(code, "modernimage.png"))
+  fr <- read_frame(readPNG(baseline))
+  ex <- get_extent(extract_coords(gj$features[[1]]$geometry), fr)
+  out <- file.path("assets/ebsa_overlays", code)
+  dir.create(out, recursive = TRUE, showWarnings = FALSE)
+  write_overlay(baseline, file.path(out, "modern.webp"), fr, ex)
+  for (s in SSPS) for (d in DECADES)
+    write_overlay(file.path(dir, sprintf("%s_SSP%s_%dimage.png", code, s, d)),
+                  file.path(out, sprintf("%s_%d.webp", s, d)), fr, ex)
+  list(s = round(max(-MERC_MAX_LAT, ex$s), 4), w = round(ex$w, 4),
+       n = round(min(MERC_MAX_LAT, ex$n), 4), e = round(ex$e, 4), check = ex$check)
+}, mc.cores = max(1L, min(6L, detectCores() - 2L)), mc.preschedule = FALSE)
 
-  # Process 5 static reference figures (modern + 2090 for each SSP)
-  out_st_dir <- file.path("docs/assets/ebsa_static", code)
-  dir.create(out_st_dir, recursive = TRUE, showWarnings = FALSE)
-  process_static_png(modern_png, file.path(out_st_dir, "modern.webp"))
-  for (s in ssps) {
-    src_p <- file.path(ebsa_dir, sprintf("%s_SSP%s_2090image.png", code, s))
-    process_static_png(src_p, file.path(out_st_dir, sprintf("%s_2090.webp", s)))
-  }
+bad <- vapply(res, inherits, logical(1), "try-error")
+if (any(bad)) stop("Failed: ", paste(codes[bad], collapse = ", "), "\n", res[[which(bad)[1]]])
+names(res) <- codes
+cat("Largest correction to the rough extent (degrees):",
+    round(max(sapply(res, `[[`, "check")), 2), "\n")
 
-  # Build centroids object from xlsx
-  sub_df <- xlsx_df[xlsx_df$EBSAcode == code, ]
-  centroids <- list()
-  for (r_i in seq_len(nrow(sub_df))) {
-    s_key <- as.character(sub_df$SSP[r_i])
-    d_key <- as.character(sub_df$Decadebegin[r_i])
-    clon <- sub_df$Centroid_long[r_i]
-    if (clon > 180) clon <- clon - 360
-    clat <- sub_df$Centroid_lat[r_i]
-    if (is.null(centroids[[s_key]])) centroids[[s_key]] <- list()
-    centroids[[s_key]][[d_key]] <- c(round(clat, 4), round(clon, 4))
-  }
-
-  # Normalized GeoJSON feature
-  feat$geometry$coordinates <- normalize_coords_rec(feat$geometry$coordinates)
-  feat$properties <- list(
-    id = code,
-    name = ifelse(is.null(props$NAME), code, props$NAME),
-    workshop = ifelse(is.null(props$Workshop), "High Seas", props$Workshop)
-  )
-
-  # Estimate zoom based on polygon span
-  lat_span <- max(m_coords[, 2]) - min(m_coords[, 2])
-  zoom_est <- if (lat_span > 20 || bb$wrap_360) 2L else if (lat_span > 8) 3L else 4L
-
-  list(
-    meta = list(
-      id = code,
-      name = ifelse(is.null(props$NAME), code, props$NAME),
-      region = ifelse(is.null(props$Workshop), "High Seas", props$Workshop),
-      regionCode = sub("_.*$", "", code),
-      center = c(round(c_lat, 3), round(c_lon, 3)),
-      zoom = zoom_est,
-      bounds = list(c(round(ymin_c, 4), round(xmin_l, 4)), c(round(ymax_c, 4), round(xmax_l, 4))),
-      centroids = centroids
-    ),
-    feature = feat
-  )
-}, mc.cores = min(8L, detectCores()))
-
-meta_list <- setNames(lapply(results, `[[`, "meta"), codes)
-features_list <- lapply(results, `[[`, "feature")
-
-geojson_fc <- list(
-  type = "FeatureCollection",
-  features = features_list
-)
-
-write_json(meta_list, "docs/assets/data/ebsa_metadata.json", auto_unbox = TRUE)
-write_json(geojson_fc, "docs/assets/data/ebsas_67.geojson", auto_unbox = TRUE)
-
-cat("Syncing docs/assets -> assets...\n")
-system("cp -R docs/assets/ebsa_overlays assets/")
-system("cp -R docs/assets/ebsa_static assets/")
-system("cp docs/assets/data/ebsa_metadata.json assets/data/ebsa_metadata.json")
-system("cp docs/assets/data/ebsas_67.geojson assets/data/ebsas_67.geojson")
-cat("Done!\n")
+f <- "assets/data/overlay_bounds.json"
+old <- if (file.exists(f)) fromJSON(f, simplifyVector = FALSE) else list()
+for (k in codes) old[[k]] <- res[[k]][c("s", "w", "n", "e")]
+write_json(old[intersect(all_codes, names(old))], f, auto_unbox = TRUE, digits = 6)
+cat("Wrote", length(codes) * (1 + length(SSPS) * length(DECADES)), "overlays\n")

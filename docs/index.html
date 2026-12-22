@@ -1,2186 +1,313 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>AGELESS | Climate-Smart MPAs &amp; High-Seas EBSAs</title>
-  <link rel="icon" type="image/png" href="assets/img/ageless_logo.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="assets/data/ebsa_bundle.js?v=20261202_4"></script>
-  <link rel="stylesheet" href="styles.css?v=20261222_7" />
-  <style>
-/* ==========================================================================
-   AGELESS Climate-Smart MPAs Dashboard — Sleek Modern Editorial Theme
-   ========================================================================== */
-
-:root {
-  --ageless-nav-bg: #0f2438;
-  --ageless-sidebar-bg: #f1f5f9;
-  --ageless-main-bg: #f8fafc;
-  --ageless-surface: #ffffff;
-  --ageless-primary: #0284c7;
-  --ageless-primary-dark: #0c4a6e;
-  --ageless-teal: #0d9488;
-  --ageless-sky-soft: #e0f2fe;
-  --ageless-text: #0f172a;
-  --ageless-text-secondary: #334155;
-  --ageless-muted: #64748b;
-  --ageless-border: #e2e8f0;
-  --ageless-border-strong: #cbd5e1;
-  --ageless-danger: #e11d48;
-  --ageless-warning: #d97706;
-  --ageless-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --ageless-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
-  --ageless-shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.09);
-}
-
-body {
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background-color: var(--ageless-main-bg);
-  color: var(--ageless-text);
-  margin: 0;
-  padding: 0;
-  -webkit-font-smoothing: antialiased;
-}
-
-/* ==========================================================================
-   1. Top Navigation Bar — Minimal, crisp, single-line
-   ========================================================================== */
-.navbar, .quarto-dashboard-header {
-  background: var(--ageless-nav-bg) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 1px 6px rgba(15, 23, 42, 0.14);
-}
-
-.navbar-brand {
-  font-weight: 700;
-  letter-spacing: -0.25px;
-  color: #ffffff !important;
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  margin-right: 1.75rem;
-  font-size: 0.98rem;
-}
-
-.navbar-brand img {
-  height: 30px;
-  width: 30px;
-  border-radius: 6px;
-  background: #ffffff;
-  padding: 2px;
-}
-
-.navbar-nav {
-  gap: 0.25rem;
-}
-
-.navbar-nav .nav-link {
-  color: #cbd5e1 !important;
-  font-weight: 500;
-  font-size: 0.88rem;
-  padding: 0.42rem 0.9rem !important;
-  border-radius: 7px;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.navbar-nav .nav-link:hover {
-  color: #ffffff !important;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.navbar-nav .nav-link.active {
-  color: #ffffff !important;
-  background: rgba(2, 132, 199, 0.85);
-  font-weight: 600;
-}
-
-/* ==========================================================================
-   2. Landing Page (Overview) — Airy, modern, zero duplication
-   ========================================================================== */
-.landing-container {
-  max-width: 980px;
-  margin: 0 auto;
-  padding: 3.2rem 1.75rem 3.5rem;
-}
-
-.landing-hero {
-  background: var(--ageless-surface);
-  border: 1px solid var(--ageless-border);
-  border-radius: 16px;
-  padding: 2.6rem 2.8rem;
-  margin-bottom: 1.75rem;
-  box-shadow: var(--ageless-shadow-sm);
-}
-
-.landing-title {
-  font-size: 2.05rem;
-  font-weight: 800;
-  color: var(--ageless-text);
-  letter-spacing: -0.6px;
-  line-height: 1.22;
-  margin: 0 0 1rem 0;
-}
-
-.landing-lead {
-  font-size: 1.04rem;
-  line-height: 1.7;
-  color: var(--ageless-text-secondary);
-  max-width: 740px;
-  margin: 0;
-}
-
-.explorer-featured-card {
-  background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
-  border: 1.5px solid #7dd3fc;
-  border-radius: 16px;
-  padding: 1.65rem 1.9rem;
-  margin-bottom: 1.25rem;
-  box-shadow: 0 6px 20px -6px rgba(2, 132, 199, 0.16);
-  display: grid;
-  grid-template-columns: 1fr 290px;
-  gap: 1.75rem;
-  align-items: center;
-  cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
-}
-
-.explorer-featured-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 28px -6px rgba(2, 132, 199, 0.24);
-  border-color: var(--ageless-primary);
-}
-
-.explorer-featured-card h2 {
-  font-size: 1.28rem;
-  font-weight: 800;
-  color: var(--ageless-text);
-  margin: 0 0 0.5rem 0;
-  letter-spacing: -0.25px;
-}
-
-.explorer-featured-card p {
-  font-size: 0.94rem;
-  color: var(--ageless-text-secondary);
-  line-height: 1.6;
-  margin: 0 0 1.2rem 0;
-}
-
-.btn-primary-explorer {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: var(--ageless-primary);
-  color: #ffffff;
-  font-weight: 600;
-  font-size: 0.9rem;
-  padding: 0.58rem 1.2rem;
-  border-radius: 9px;
-  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.28);
-  transition: background 0.15s ease, gap 0.15s ease;
-}
-
-.explorer-featured-card:hover .btn-primary-explorer {
-  background: #0369a1;
-  gap: 0.7rem;
-}
-
-.explorer-mini-map {
-  position: relative;
-  width: 100%;
-  height: 152px;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid #bae6fd;
-  background: #ffffff;
-  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.07);
-}
-
-.explorer-mini-map img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 15%;
-  display: block;
-  transition: transform 0.25s ease;
-}
-
-.explorer-featured-card:hover .explorer-mini-map img {
-  transform: scale(1.04);
-}
-
-.mini-map-loupe {
-  position: absolute;
-  bottom: 10px;
-  right: 10px;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: rgba(15, 36, 56, 0.88);
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1rem;
-  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.28);
-  border: 2px solid rgba(255, 255, 255, 0.9);
-  transition: transform 0.18s ease, background 0.18s ease;
-}
-
-.explorer-featured-card:hover .mini-map-loupe {
-  transform: scale(1.08);
-  background: var(--ageless-primary);
-}
-
-.nav-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1.15rem;
-  margin-bottom: 2.2rem;
-}
-
-.nav-feature-card {
-  background: var(--ageless-surface);
-  border: 1px solid var(--ageless-border);
-  border-radius: 14px;
-  padding: 1.55rem 1.5rem;
-  box-shadow: var(--ageless-shadow-xs);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
-  cursor: pointer;
-}
-
-.nav-feature-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--ageless-shadow-md);
-  border-color: #7dd3fc;
-}
-
-.nav-feature-card h3 {
-  font-size: 1.08rem;
-  font-weight: 700;
-  color: var(--ageless-text);
-  margin: 0 0 0.5rem 0;
-}
-
-.nav-feature-card p {
-  font-size: 0.89rem;
-  color: var(--ageless-muted);
-  line-height: 1.6;
-  margin: 0 0 1.25rem 0;
-}
-
-.btn-card-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-weight: 600;
-  font-size: 0.85rem;
-  color: var(--ageless-primary);
-  transition: gap 0.15s ease;
-}
-
-.nav-feature-card:hover .btn-card-action {
-  gap: 0.65rem;
-}
-
-/* ==========================================================================
-   3. Flat Left Control Sidebar — Clean dividers, no nested boxes
-   ========================================================================== */
-.sidebar,
-.ageless-sidebar {
-  background: var(--ageless-sidebar-bg) !important;
-  color: var(--ageless-text) !important;
-  padding: 1.15rem 1.1rem;
-  border-right: 1px solid var(--ageless-border-strong);
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  overflow-y: auto;
-}
-
-.sidebar-section {
-  padding: 0.72rem 0;
-  border-bottom: 1px solid #dbe4ee;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-.sidebar-section:first-child {
-  padding-top: 0.05rem;
-}
-
-.sidebar-section:last-child {
-  border-bottom: none;
-  padding-bottom: 0.1rem;
-}
-
-.sidebar-section-title {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.85px;
-  color: var(--ageless-muted);
-  font-weight: 700;
-  margin: 0;
-}
-
-.control-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-.control-group label {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--ageless-text-secondary);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.control-select {
-  background-color: #ffffff;
-  color: var(--ageless-text);
-  border: 1px solid var(--ageless-border-strong);
-  border-radius: 8px;
-  padding: 0.45rem 0.6rem;
-  font-family: inherit;
-  font-size: 0.84rem;
-  font-weight: 500;
-  width: 100%;
-  cursor: pointer;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.control-select:focus {
-  outline: none;
-  border-color: var(--ageless-primary);
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
-}
-
-.slider-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.decade-badge {
-  background-color: var(--ageless-primary);
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 0.8rem;
-  padding: 0.1rem 0.55rem;
-  border-radius: 6px;
-}
-
-input[type="range"].decade-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 5px;
-  background: #cbd5e1;
-  border-radius: 4px;
-  outline: none;
-  margin: 0.35rem 0;
-}
-
-input[type="range"].decade-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--ageless-primary);
-  border: 2px solid #ffffff;
-  cursor: pointer;
-  box-shadow: 0 1px 4px rgba(2, 132, 199, 0.45);
-}
-
-.slider-ticks {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.66rem;
-  font-weight: 600;
-  color: var(--ageless-muted);
-}
-
-.slider-ticks span {
-  cursor: pointer;
-}
-
-.slider-ticks span:hover {
-  color: var(--ageless-primary);
-}
-
-.play-controls {
-  display: flex;
-  gap: 0.45rem;
-  margin-top: 0.35rem;
-}
-
-.btn-ageless {
-  background: #ffffff;
-  color: var(--ageless-text-secondary);
-  border: 1px solid var(--ageless-border-strong);
-  border-radius: 7px;
-  padding: 0.36rem 0.6rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3rem;
-  flex: 1;
-  transition: all 0.15s ease;
-}
-
-.btn-ageless:hover {
-  background: var(--ageless-sky-soft);
-  border-color: #7dd3fc;
-  color: var(--ageless-primary-dark);
-}
-
-/* ==========================================================================
-   4. Sidebar Summary Metrics & Frameless Map Workspace
-   ========================================================================== */
-.sidebar-metric-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-}
-
-.sidebar-metric-row {
-  background: #ffffff;
-  border: 1px solid #dce5ef;
-  border-radius: 8px;
-  padding: 0.42rem 0.65rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.05rem;
-}
-
-.sidebar-metric-label {
-  font-size: 0.67rem;
-  text-transform: uppercase;
-  letter-spacing: 0.35px;
-  color: var(--ageless-muted);
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.sidebar-metric-val {
-  font-size: 0.98rem;
-  font-weight: 800;
-  color: var(--ageless-text);
-  line-height: 1.25;
-}
-
-.metric-help-details {
-  font-size: 0.73rem;
-  color: var(--ageless-muted);
-  margin-top: 0.1rem;
-}
-
-.metric-help-details summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--ageless-primary-dark);
-  list-style: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-
-.metric-help-details summary::-webkit-details-marker {
-  display: none;
-}
-
-.metric-help-details p {
-  margin: 0.35rem 0 0 0;
-  line-height: 1.45;
-  color: var(--ageless-text-secondary);
-}
-
-/* Dual Map Grid */
-.dual-map-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  height: 100%;
-  min-height: 460px;
-}
-
-.map-panel {
-  background: var(--ageless-surface);
-  border: 1px solid var(--ageless-border);
-  border-radius: 10px;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  position: relative;
-}
-
-.map-floating-pill {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 500;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(4px);
-  color: var(--ageless-text);
-  border: 1px solid var(--ageless-border-strong);
-  border-radius: 8px;
-  padding: 0.28rem 0.65rem;
-  font-size: 0.78rem;
-  font-weight: 700;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
-  pointer-events: none;
-}
-
-.map-floating-pill span.pill-sub {
-  font-weight: 600;
-  color: var(--ageless-primary);
-  margin-left: 0.35rem;
-}
-
-.map-panel-header {
-  background: #f8fafc;
-  color: var(--ageless-text);
-  border-bottom: 1px solid var(--ageless-border);
-  padding: 0.42rem 0.85rem;
-  font-weight: 600;
-  font-size: 0.84rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.map-panel-sub {
-  font-size: 0.76rem;
-  font-weight: 500;
-  color: var(--ageless-muted);
-}
-
-.leaflet-map-container {
-  flex: 1;
-  width: 100%;
-  min-height: 400px;
-  background: #e2e8f0;
-  position: relative;
-}
-
-.global-ebsa-selector-card {
-  background: #ffffff;
-  border: 1px solid var(--ageless-border);
-  border-radius: 10px;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow: hidden;
-}
-
-.global-ebsa-status-bar {
-  background: #f8fafc;
-  border-top: 1px solid var(--ageless-border);
-  padding: 0.45rem 0.9rem;
-  font-size: 0.82rem;
-  color: var(--ageless-muted);
-}
-
-/* Viridis Colorbar Legend Overlay */
-.viridis-legend {
-  background: rgba(255, 255, 255, 0.94);
-  padding: 7px 9px;
-  border-radius: 8px;
-  box-shadow: var(--ageless-shadow-sm);
-  border: 1px solid var(--ageless-border);
-  font-size: 10.5px;
-  color: var(--ageless-text);
-  line-height: 1.25;
-}
-
-.viridis-bar {
-  width: 12px;
-  height: 108px;
-  background: linear-gradient(to bottom,
-    #fde725 0%,
-    #7ad151 25%,
-    #22a884 50%,
-    #2a788e 75%,
-    #414487 88%,
-    #440154 100%);
-  border: 1px solid #94a3b8;
-  border-radius: 2px;
-  margin-right: 6px;
-}
-
-.viridis-scale-wrap {
-  display: flex;
-  align-items: stretch;
-  margin-top: 4px;
-}
-
-.viridis-labels {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  font-weight: 600;
-  font-size: 9.5px;
-}
-
-/* ==========================================================================
-   5. Editorial Content Pages (Background & Publication) — Calm single column
-   ========================================================================== */
-.editorial-container {
-  max-width: 860px;
-  margin: 0 auto;
-  padding: 2.4rem 1.5rem 4rem;
-}
-
-.editorial-header {
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--ageless-border);
-  margin-bottom: 1.75rem;
-}
-
-.editorial-kicker {
-  font-size: 0.74rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.9px;
-  color: var(--ageless-primary);
-  margin-bottom: 0.45rem;
-}
-
-.editorial-header h1 {
-  font-size: 1.9rem;
-  font-weight: 800;
-  letter-spacing: -0.5px;
-  color: var(--ageless-text);
-  margin: 0 0 0.45rem 0;
-  line-height: 1.25;
-}
-
-.editorial-subtitle {
-  font-size: 1.02rem;
-  color: var(--ageless-muted);
-  margin: 0;
-}
-
-.stat-strip-clean {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  background: var(--ageless-surface);
-  border: 1px solid var(--ageless-border);
-  border-radius: 12px;
-  margin-bottom: 2.2rem;
-  overflow: hidden;
-}
-
-.stat-strip-item {
-  padding: 1.05rem 0.95rem;
-  border-right: 1px solid var(--ageless-border);
-  text-align: left;
-}
-
-.stat-strip-item:last-child {
-  border-right: none;
-}
-
-.stat-strip-num {
-  font-size: 1.55rem;
-  font-weight: 800;
-  color: var(--ageless-primary-dark);
-  line-height: 1.15;
-  margin-bottom: 0.25rem;
-}
-
-.stat-strip-desc {
-  font-size: 0.78rem;
-  line-height: 1.45;
-  color: var(--ageless-muted);
-}
-
-.soa-strip {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
-  background: #f1f5f9;
-  border: 1px solid var(--ageless-border);
-  border-radius: 14px;
-  padding: 1.15rem;
-  margin-bottom: 2.2rem;
-}
-
-.soa-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-}
-
-.soa-head {
-  background: #0c4a7a;
-  color: #ffffff;
-  border-radius: 10px;
-  padding: 0.9rem 1rem;
-  min-height: 106px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  gap: 0.3rem;
-}
-
-.soa-label {
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.9px;
-  text-transform: uppercase;
-  color: #7dd3fc;
-}
-
-.soa-title {
-  font-size: 0.88rem;
-  font-weight: 600;
-  line-height: 1.38;
-  color: #ffffff;
-}
-
-.soa-body {
-  font-size: 0.83rem;
-  line-height: 1.55;
-  color: var(--ageless-text-secondary);
-  padding: 0 0.2rem;
-}
-
-.editorial-section {
-  margin-bottom: 2.2rem;
-}
-
-.editorial-section h2 {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--ageless-text);
-  margin: 0 0 0.75rem 0;
-  letter-spacing: -0.2px;
-}
-
-.editorial-section p {
-  font-size: 0.96rem;
-  line-height: 1.72;
-  color: var(--ageless-text-secondary);
-  margin: 0 0 0.9rem 0;
-}
-
-.editorial-section ul {
-  font-size: 0.94rem;
-  line-height: 1.68;
-  color: var(--ageless-text-secondary);
-  padding-left: 1.25rem;
-  margin: 0 0 1rem 0;
-}
-
-.editorial-section li {
-  margin-bottom: 0.4rem;
-}
-
-.editorial-callout {
-  background: #f0f9ff;
-  border-left: 3px solid var(--ageless-primary);
-  padding: 0.95rem 1.2rem;
-  border-radius: 0 8px 8px 0;
-  margin: 1.2rem 0;
-  font-size: 0.93rem;
-  color: var(--ageless-text);
-}
-
-.editorial-figure {
-  background: var(--ageless-surface);
-  border: 1px solid var(--ageless-border);
-  border-radius: 12px;
-  padding: 1rem;
-  margin: 1.5rem 0 2.2rem;
-}
-
-.editorial-figure img {
-  width: 100%;
-  object-fit: contain;
-  border-radius: 6px;
-  display: block;
-}
-
-.editorial-figure figcaption {
-  font-size: 0.83rem;
-  line-height: 1.55;
-  color: var(--ageless-muted);
-  margin-top: 0.75rem;
-}
-
-.editorial-details {
-  background: var(--ageless-surface);
-  border: 1px solid var(--ageless-border);
-  border-radius: 10px;
-  padding: 0.85rem 1.15rem;
-  margin-top: 1.5rem;
-}
-
-.editorial-details summary {
-  font-weight: 700;
-  font-size: 0.92rem;
-  color: var(--ageless-text);
-  cursor: pointer;
-  list-style: none;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.editorial-details summary::after {
-  content: "+";
-  font-size: 1.1rem;
-  color: var(--ageless-muted);
-  font-weight: 600;
-}
-
-.editorial-details[open] summary::after {
-  content: "−";
-}
-
-.editorial-details ol {
-  font-size: 0.82rem;
-  line-height: 1.65;
-  color: var(--ageless-text-secondary);
-  margin: 0.9rem 0 0 0;
-  padding-left: 1.25rem;
-}
-
-.pub-card {
-  background: var(--ageless-surface);
-  border: 1px solid var(--ageless-border);
-  border-radius: 14px;
-  padding: 2.2rem 2.4rem;
-  box-shadow: var(--ageless-shadow-xs);
-}
-
-.pub-divider {
-  border: none;
-  border-top: 1px solid var(--ageless-border);
-  margin: 1.75rem 0;
-}
-
-.logo-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-around;
-  gap: 1.5rem;
-  padding: 1.15rem 1rem 0.25rem;
-  margin-top: 1.5rem;
-  border-top: 1px solid var(--ageless-border);
-}
-
-.logo-strip img {
-  max-height: 46px;
-  width: auto;
-  object-fit: contain;
-  opacity: 0.9;
-}
-
-@media (max-width: 992px) {
-  .explorer-featured-card,
-  .nav-cards-grid,
-  .dual-map-grid,
-  .kpi-strip,
-  .stat-strip-clean,
-  .soa-strip {
-    grid-template-columns: 1fr;
-  }
-  .soa-head {
-    min-height: auto;
-  }
-  .kpi-cell,
-  .stat-strip-item {
-    border-right: none;
-    border-bottom: 1px solid var(--ageless-border);
-  }
-  .kpi-cell:last-child,
-  .stat-strip-item:last-child {
-    border-bottom: none;
-  }
-}
-
-    html, body { height: 100%; width: 100%; overflow: hidden; }
-    .quarto-dashboard-wrapper { display: flex; flex-direction: column; height: 100vh; width: 100%; overflow: hidden; }
-    .quarto-dashboard-navbar { flex: 0 0 auto; padding: 0.48rem 1.25rem; }
-    .dashboard-page-content { flex: 1 1 auto; min-height: 0; width: 100%; overflow: hidden; display: flex; }
-    .page-pane { display: none; width: 100%; height: 100%; min-height: 0; }
-    .page-pane.active { display: flex; }
-    .explorer-layout { display: grid; grid-template-columns: 285px minmax(0, 1fr); width: 100%; height: 100%; min-height: 0; overflow: hidden; }
-    .explorer-main { display: flex; flex-direction: column; padding: 0.65rem 0.85rem; overflow-y: auto; height: 100%; min-height: 0; background: #f8fafc; }
-    .explorer-tabs-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 500px; overflow: hidden; }
-    .explorer-tabs-header { background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 0.25rem 0.75rem 0; }
-    .explorer-tabs-header .nav-tabs { border-bottom: none; gap: 0.25rem; }
-    .explorer-tabs-header .nav-link { color: #64748b; font-weight: 600; font-size: 0.83rem; border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 0.45rem 0.85rem; }
-    .explorer-tabs-header .nav-link:hover { color: #0f172a; }
-    .explorer-tabs-header .nav-link.active { color: #0284c7; background: transparent; border-bottom: 2px solid #0284c7; font-weight: 700; }
-    .explorer-tab-body { flex: 1 1 auto; min-height: 0; padding: 0.65rem; overflow-y: auto; display: flex; flex-direction: column; }
-    .explorer-tab-body > .tab-pane { height: 100%; }
-    @media (max-width: 992px) {
-      html, body { overflow: auto; }
-      .quarto-dashboard-wrapper { height: auto; min-height: 100vh; }
-      .explorer-layout { grid-template-columns: 1fr; height: auto; }
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Climate-smart marine protected areas | AGELESS</title>
+  <meta name="description" content="How climate change shifts habitat conditions in 67 ecologically or biologically significant marine areas (EBSAs), and what this means for planning protected areas under the High Seas Treaty.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Climate-smart marine protected areas">
+  <meta property="og:description" content="Which significant ocean areas suit fixed boundaries, which need flexible ones, and which are likely to lose their habitat conditions? Projections for 67 areas to the 2090s.">
+  <meta property="og:image" content="https://ageless-bbnj.github.io/climate-smart-mpas/assets/img/share.png">
+  <meta property="og:url" content="https://ageless-bbnj.github.io/climate-smart-mpas/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/ageless_logo_small.webp">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="styles.css?v=20261222e">
 </head>
 <body>
-<div class="quarto-dashboard-wrapper">
-  <nav class="navbar navbar-expand-lg navbar-dark quarto-dashboard-header quarto-dashboard-navbar">
-    <div class="container-fluid">
-      <a class="navbar-brand" href="#page-overview" onclick="window.navigateToPage('page-overview'); return false;">
-        <img src="assets/img/ageless_logo.png" alt="AGELESS Logo" />
-        <span>AGELESS · Climate-Smart MPAs</span>
-      </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#quartoNavbar">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="quartoNavbar">
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0" role="tablist">
-          <li class="nav-item"><a class="nav-link active" href="#page-overview" data-page-target="page-overview">Overview</a></li>
-          <li class="nav-item"><a class="nav-link" href="#page-factsheet" data-page-target="page-factsheet">Background</a></li>
-          <li class="nav-item"><a class="nav-link" href="#page-explorer" data-page-target="page-explorer">Interactive Explorer</a></li>
-          <li class="nav-item"><a class="nav-link" href="#page-publication" data-page-target="page-publication">Publication</a></li>
-        </ul>
-        <div class="d-flex align-items-center gap-2">
-          <a href="https://hifmb.de/research/projects/ageless-project/" target="_blank" class="btn btn-sm" style="color:#cbd5e1;font-size:0.82rem;font-weight:500;">AGELESS <i class="bi bi-box-arrow-up-right ms-1"></i></a>
-          <a href="https://github.com/ageless-bbnj/climate-smart-mpas" target="_blank" class="btn btn-sm" style="color:#cbd5e1;" title="GitHub Repository"><i class="bi bi-github"></i></a>
-        </div>
-      </div>
-    </div>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <a class="brand" href="#overview">
+    <img src="assets/img/ageless_logo_small.webp" alt="" width="32" height="32">
+    <span>Climate-smart marine protected areas</span>
+  </a>
+  <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+  <nav id="site-nav" class="site-nav" aria-label="Main">
+    <a href="#overview" data-nav="overview">Overview</a>
+    <a href="#explore" data-nav="explore">Explore areas</a>
+    <a href="#background" data-nav="background">Background</a>
+    <a href="#study" data-nav="study">About the study</a>
   </nav>
-  <div class="dashboard-page-content">
-    <div id="page-overview" class="page-pane active"><div style="overflow-y:auto;height:100%;width:100%;">
-  <div class="landing-container">
-    <div class="landing-hero">
-      <h1 class="landing-title">
-        Are Marine Protected Areas in the High Seas Climate-Smart?
-      </h1>
-      <p class="landing-lead">
-        An interactive dashboard visualizing how Ecologically or Biologically Significant Areas (EBSAs) in the high seas will geographically shift under climate change. Developed for the <a href="https://hifmb.de/research/projects/ageless-project/" target="_blank" style="color:#0284c7;font-weight:600;text-decoration:none;">AGELESS project</a> to support science-based implementation of the UN High Seas Treaty (BBNJ Agreement).
-      </p>
+</header>
+
+<main id="main" tabindex="-1">
+
+<!-- ================================ OVERVIEW ================================ -->
+<section class="page" id="page-overview" data-page="overview">
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-text">
+      <h1>As the ocean warms, many protected areas will need boundaries that can move</h1>
+      <p class="lead">We projected how habitat conditions will change this century in 67 ecologically or biologically significant marine areas (EBSAs). These areas are first candidates for protection under the High Seas Treaty (BBNJ Agreement). Only about a third of them look suited to fixed boundaries.</p>
+      <p class="actions"><a class="button" href="#explore">Explore the 67 areas</a><a class="textlink" href="#background">Why this matters</a></p>
+      </div>
+
+    <a class="overview-map" href="#explore" aria-label="Open the interactive map of all 67 areas">
+      <img src="assets/img/overview_map.svg" width="1000" height="449" alt="World map of the 67 areas, coloured by outlook. Stable areas lie mostly in the tropical Atlantic, the tropical Pacific and the central North Atlantic. Areas likely to be lost include the Arctic Ocean, parts of the Mediterranean and the seas around New Zealand.">
+    </a>
     </div>
 
-    <!-- Primary Featured Action: Interactive Explorer with Mini Map Preview -->
-    <div class="explorer-featured-card" onclick="window.navigateToPage('page-explorer')">
+    <h2 class="sr-only">Outlook for the 67 areas</h2>
+    <ul class="outlook-tiles">
+      <li><a href="#explore/stable">
+        <span class="tile-top"><span class="dot stable"></span>Stable</span>
+        <span class="tile-number">23 <small>areas</small></span>
+        <span class="tile-text"><strong>Suited to fixed boundaries.</strong> Most of the original habitat remains, even with high emissions.</span>
+        <span class="tile-link">Show these areas</span></a></li>
+      <li><a href="#explore/changing">
+        <span class="tile-top"><span class="dot changing"></span>Changing</span>
+        <span class="tile-number">34 <small>areas</small></span>
+        <span class="tile-text"><strong>Likely to need flexible boundaries.</strong> The habitat shrinks or shifts, depending on emissions.</span>
+        <span class="tile-link">Show these areas</span></a></li>
+      <li><a href="#explore/lost">
+        <span class="tile-top"><span class="dot lost"></span>Likely lost</span>
+        <span class="tile-number">10 <small>areas</small></span>
+        <span class="tile-text"><strong>Original conditions likely to disappear.</strong> Less than 10% of the habitat remains, even with medium emissions.</span>
+        <span class="tile-link">Show these areas</span></a></li>
+    </ul>
+
+    <section class="emissions" aria-labelledby="h-emissions">
       <div>
-        <h2>Interactive Explorer</h2>
-        <p>
-          Explore projected habitat suitability and core habitat shifts across all <strong>67 EBSAs in open waters beyond national jurisdiction</strong> from <strong>2010</strong> to <strong>2090</strong> under four emission scenarios.
-        </p>
-        <span class="btn-primary-explorer">
-          Open Interactive Explorer <i class="bi bi-arrow-right"></i>
-        </span>
+        <h2 id="h-emissions">Emissions decide how much can be protected in place</h2>
+        <p>Share of the 67 areas that keep at least half of their original habitat until the 2090s, for three emission scenarios.</p>
       </div>
-      <div class="explorer-mini-map" aria-hidden="true">
-        <img src="assets/img/all_ebsas.png" alt="Global High-Seas EBSAs Map Preview" />
-        <div class="mini-map-loupe">
-          <i class="bi bi-search"></i>
-        </div>
-      </div>
-    </div>
-
-    <!-- Secondary Navigation Cards -->
-    <div class="nav-cards-grid">
-      <div class="nav-feature-card" onclick="window.navigateToPage('page-factsheet')">
-        <div>
-          <h3>Background &amp; Fact Sheet</h3>
-          <p>
-            Why climate-driven biodiversity redistribution challenges static protection and how dynamic Area-Based Management Tools support the BBNJ Agreement.
-          </p>
-        </div>
-        <span class="btn-card-action">
-          Read background <i class="bi bi-arrow-right"></i>
-        </span>
-      </div>
-
-      <div class="nav-feature-card" onclick="window.navigateToPage('page-publication')">
-        <div>
-          <h3>Companion Publication</h3>
-          <p>
-            Access the underlying preprint <em>“Climate change will displace habitats prioritised for marine protected areas in the high seas”</em> and project contacts.
-          </p>
-        </div>
-        <span class="btn-card-action">
-          View publication <i class="bi bi-arrow-right"></i>
-        </span>
-      </div>
-    </div>
-
-    <div class="logo-strip">
-      <img src="assets/img/ageless_logo.png" alt="AGELESS Project" />
-      <img src="assets/img/fona_logo.png" alt="FONA Research for Sustainability" />
-      <img src="assets/img/bmftr_funding_logo.jpg" alt="Federal Ministry of Research, Technology and Space" />
-      <img src="assets/img/un_ocean_decade_logo.png" alt="UN Decade of Ocean Science" />
-    </div>
-  </div>
-</div></div>
-    <div id="page-factsheet" class="page-pane"><div style="overflow-y:auto;height:100%;width:100%;">
-  <div class="editorial-container">
-    <header class="editorial-header">
-      <div class="editorial-kicker">Biodiversity of the Blue Ocean Research Programme · BBO Factsheet (Nov 2026)</div>
-      <h1>Climate change alters the context for marine biodiversity protection</h1>
-      <p class="editorial-subtitle">Implications for the implementation of the BBNJ Agreement</p>
-    </header>
-
-    <div class="soa-strip">
-      <div class="soa-card">
-        <div class="soa-head">
-          <div class="soa-label">Situation</div>
-          <div class="soa-title">Climate change causes major marine biodiversity shifts</div>
-        </div>
-        <div class="soa-body">
-          <strong>Climate change impacts</strong> like ocean warming cause spatial <strong>shifts in marine biodiversity</strong> which will continue for at least a century.
-        </div>
-      </div>
-
-      <div class="soa-card">
-        <div class="soa-head">
-          <div class="soa-label">Objective</div>
-          <div class="soa-title">Marine biodiversity protection needs to add climate-smart, dynamic characteristics to static ones</div>
-        </div>
-        <div class="soa-body">
-          <strong>Static protection</strong> of marine biodiversity can <strong>alleviate some of these impacts</strong>, but <strong>dynamic, climate-smart</strong> area-based management tools (<strong>ABMTs</strong>) <strong>significantly increase the chance of protection success</strong> in many areas.
-        </div>
-      </div>
-
-      <div class="soa-card">
-        <div class="soa-head">
-          <div class="soa-label">Action</div>
-          <div class="soa-title">Protection borders may need to change to follow biodiversity shifts</div>
-        </div>
-        <div class="soa-body">
-          <strong>No ABMT reduces the need for climate mitigation</strong> — reducing greenhouse gas emissions slows habitat loss and species displacement.
-        </div>
-      </div>
-    </div>
-
-    <section class="editorial-section">
-      <h2>Why this matters now</h2>
-      <p>
-        <strong>Climate change</strong> has become a <strong>key threat</strong> to <strong>marine biodiversity</strong> because it changes where species can exist, reorganises ecosystems, and limits whether existing protection measures remain effective over time.<sup>1,2</sup> <strong>Marine biodiversity redistribution</strong> due to climate change is a <strong>global phenomenon</strong> rather than a site-specific exception (Fig. 1, left).<sup>3</sup>
-      </p>
-      <p>
-        BBO-scientists<sup>4</sup> show that <strong>climate change also alters habitat conditions</strong> in Ecologically or Biologically Significant Marine Areas (<strong>EBSAs</strong>; Fig. 1, right), which are likely <strong>first candidates</strong> for protection in the high seas under the <strong>BBNJ agreement</strong>.<sup>5</sup>
-      </p>
+      <dl class="bars">
+        <div><dt>Low emissions</dt><dd><span class="bar" style="--v:94%"></span><b>94%</b><small>63 of 67</small></dd></div>
+        <div><dt>Medium emissions</dt><dd><span class="bar" style="--v:77.6%"></span><b>78%</b><small>52 of 67</small></dd></div>
+        <div><dt>High emissions</dt><dd><span class="bar" style="--v:56.7%"></span><b>57%</b><small>38 of 67</small></dd></div>
+      </dl>
     </section>
 
-    <section class="editorial-section">
-      <h2>What climate change is doing to biodiversity</h2>
-      <p>
-        Marine species and communities can <strong>acclimate, move, or decline</strong> in response to environmental changes, and <strong>biodiversity responses often lag behind climate-driven changes, especially species bound to the seafloor</strong>.<sup>1,2</sup>
-      </p>
-      <p>
-        Long-term, palaeoecological, and contemporary evidence indicates spatially variable change, species loss and gain across latitudes, delayed species responses, and unequal extinction risk, meaning that <strong>biodiversity change may continue even when climate change slows down or even stops</strong>.<sup>6,7</sup>
-      </p>
-    </section>
-
-    <section class="editorial-section">
-      <h2>Climate change impacts in EBSAs</h2>
-      <p>
-        BBO-scientists<sup>4</sup> assessed <strong>67 pelagic EBSAs</strong> and found that <strong>the stability of habitat conditions declines sharply with rising greenhouse gas emissions</strong>. By 2100, <strong>94%</strong> of analysed EBSAs retain at least half of their original habitat conditions under low emissions, but only <strong>77.6%</strong> do so under medium emissions and <strong>56.7%</strong> under high emissions (Fig. 1).
-      </p>
-      <div class="editorial-callout">
-        <strong>Polar EBSAs</strong> are especially vulnerable, and <strong>none retain their current habitat conditions in any scenario</strong>.<sup>4</sup>
-      </div>
-    </section>
-
-    <figure class="editorial-figure">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:center;">
-        <img src="assets/img/global_turnover_rcp.png" alt="Global species turnover RCP2.6, 4.5, 8.5" style="max-height:480px;" />
-        <img src="assets/img/global_ssp_ebsa_change_3panel.jpg" alt="Global high-seas EBSA habitat suitability by 2100 under SSP1-2.6, SSP2-4.5, and SSP3-7.0" style="max-height:480px;" />
-      </div>
-      <figcaption>
-        <strong>Figure 1.</strong> Projected climate-driven biodiversity change in marine species composition across RCP2.6, RCP4.5, and RCP8.5 (left; Hodapp et al. 2023<sup>3</sup>) alongside projected change in habitat conditions in high-seas EBSAs by 2100 across SSP1-2.6, SSP2-4.5, and SSP3-7.0 (right; Reddin et al.<sup>4</sup>). Darker colours indicate a greater change from baseline habitat conditions and therefore a greater risk of biodiversity change.
-      </figcaption>
-    </figure>
-
-    <section class="editorial-section">
-      <h2>Implications for Protection</h2>
-      <p>
-        Taken together, these findings show that <strong>climate mitigation and biodiversity protection cannot be treated separately</strong>.<sup>8</sup> Climate mitigation reduces habitat loss and slows displacement, whereas higher emissions increase the mismatch between fixed protected areas and the biodiversity they were designed to conserve.
-      </p>
-      <p>
-        For <strong>BBNJ implementation</strong>, this means climate change should be built into <strong>protection design, review, and monitoring</strong> from the start, with more emphasis on <strong>climate-smart, dynamic approaches</strong> (Fig. 2).<sup>9</sup>
-      </p>
-    </section>
-
-    <figure class="editorial-figure">
-      <img src="assets/img/climate_smart_abmt_examples.png" alt="Climate-smart ABMT examples (Lotze 2021)" style="max-height:290px;margin:0 auto;" />
-      <figcaption>
-        <strong>Figure 2.</strong> Climate-smart area-based management tool (ABMT) examples: <strong>MPA</strong> = Marine Protected Area, <strong>MZ</strong> = Mobile Zones, <strong>SS</strong> = Stepping Stone (adapted from Lotze 2021<sup>9</sup>).
-      </figcaption>
-    </figure>
-
-    <section class="editorial-section">
-      <h2>Climate-smart dynamic ABMTs</h2>
-      <p>
-        <strong>Climate-smart dynamic area-based management tools (ABMTs) significantly increase the chance of protection success</strong> in many areas. Static protection is still suitable for stable areas, which can serve as climate refugia.<sup>9</sup> <strong>Dynamic tools</strong> such as seasonal closures and migration corridors are potentially effective for ephemeral features and migratory species.
-      </p>
-      <p>
-        <strong>Adaptive protection networks</strong> incorporating stepping stones, corridors, and adaptive buffers around protected areas can protect the biodiversity of high-change regions in the long-term. As strict protection enhances resilience,<sup>10</sup> <strong>fully protected areas</strong> are useful in regions where biodiversity is already under high pressure from climate change and other stressors.
-      </p>
-    </section>
-
-    <section class="editorial-section">
-      <h2>Global EBSA Categories &amp; Spatial Dynamics</h2>
-      <p>
-        EBSAs span four broad spatial-temporal categories (Dunn et al. 2025): <strong>Category I (Small &amp; Static)</strong> features such as seamounts; <strong>Category II (Large &amp; Static)</strong> ridges and plateaus; <strong>Category III (Temporally Ephemeral)</strong> seasonal upwelling or aggregation zones; and <strong>Category IV (Spatially Dynamic)</strong> frontal systems and gyres.
-      </p>
-    </section>
-
-    <figure class="editorial-figure">
-      <img src="assets/img/ebsa_categories_global.png" alt="Global EBSA Categories I-IV (Dunn et al. 2025)" style="max-height:290px;margin:0 auto;" />
-      <figcaption>
-        <strong>Figure 3.</strong> Global distribution of EBSAs classified by spatial and temporal dynamics (Dunn et al. 2025).
-      </figcaption>
-    </figure>
-
-    <details class="editorial-details">
-      <summary>References (10)</summary>
-      <ol>
-        <li><strong>Hillebrand H, et al. (2026).</strong> Towards a Broader Perspective on Marine Biodiversity Change. <em>Marine Biodiversity</em> 56(1): 1. <a href="https://doi.org/10.1007/s12526-025-01587-0" target="_blank">https://doi.org/10.1007/s12526-025-01587-0</a></li>
-        <li><strong>Pinsky ML, et al. (2025).</strong> Warming and cooling catalyse widespread temporal turnover in biodiversity. <em>Nature</em> 638, 995–999. <a href="https://doi.org/10.1038/s41586-024-08456-z" target="_blank">https://doi.org/10.1038/s41586-024-08456-z</a></li>
-        <li><strong>Hodapp D, et al. (2023).</strong> Climate change disrupts core habitats of marine species. <em>Global Change Biology</em> 29(12), 3304–3317. <a href="https://doi.org/10.1111/gcb.16612" target="_blank">https://doi.org/10.1111/gcb.16612</a></li>
-        <li><strong>Reddin CJ, et al. (submitted).</strong> Climate change will displace habitats prioritised for marine protected areas in the high seas. <em>Preprint</em>: <a href="https://doi.org/10.21203/rs.3.rs-10333137/v1" target="_blank">https://doi.org/10.21203/rs.3.rs-10333137/v1</a></li>
-        <li><strong>CBD (2026).</strong> Ecologically or Biologically Significant Marine Areas (EBSAs). Convention on Biological Diversity. Retrieved August 12, 2026, from <a href="https://www.cbd.int/ebsa/" target="_blank">https://www.cbd.int/ebsa/</a></li>
-        <li><strong>Strack T, et al. (2024).</strong> Coherent response of zoo- and phytoplankton assemblages to global warming since the Last Glacial Maximum. <em>Global Ecology and Biogeography</em> 33, e13841. <a href="https://doi.org/10.1111/geb.13841" target="_blank">https://doi.org/10.1111/geb.13841</a></li>
-        <li><strong>Lewandowska AM, et al. (2020).</strong> Scale dependence of temporal biodiversity change in modern and fossil marine plankton. <em>Global Ecology and Biogeography</em> 29: 1008–1019. <a href="https://doi.org/10.1111/geb.13078" target="_blank">https://doi.org/10.1111/geb.13078</a></li>
-        <li><strong>Pörtner HO, et al. (2023).</strong> Overcoming the coupled climate and biodiversity crises and their societal impacts. <em>Science</em> 380, eabl4881. <a href="https://www.science.org/doi/10.1126/science.abl4881" target="_blank">https://www.science.org/doi/10.1126/science.abl4881</a></li>
-        <li><strong>Lotze H (2021).</strong> Marine biodiversity conservation. <em>Current Biology</em> 31, R1190–R1195. <a href="https://doi.org/10.1016/j.cub.2021.06.084" target="_blank">https://doi.org/10.1016/j.cub.2021.06.084</a></li>
-        <li><strong>Grorud-Colvert K, et al. (2021).</strong> The MPA Guide: A framework to achieve global goals for the ocean. <em>Science</em>. <a href="https://doi.org/10.1126/science.abf0861" target="_blank">https://doi.org/10.1126/science.abf0861</a></li>
-      </ol>
-    </details>
+    <aside class="note">
+      <h2>Before you use these results</h2>
+      <p>They are a precautionary screening tool: they show where to look more closely, not where to draw a boundary. The study is a preprint and has not been peer reviewed yet. <a href="#study/limits">What the projections can and cannot tell you</a></p>
+    </aside>
   </div>
-</div></div>
-    <div id="page-explorer" class="page-pane">
-      <div class="explorer-layout">
-        <div class="ageless-sidebar">
-  <!-- Section 1: Region & EBSA -->
-  <div class="sidebar-section">
-    <div class="sidebar-section-title">Region &amp; EBSA</div>
-    <div class="control-group">
-      <label for="region-select">Ocean region</label>
-      <select id="region-select" class="control-select">
-        <option value="GLOBAL" selected>Global Overview (All 67 ABNJ EBSAs)</option>
-      </select>
-    </div>
+</section>
 
-    <div class="control-group">
-      <label for="ebsa-select">EBSA Site</label>
-      <select id="ebsa-select" class="control-select">
-        <option value="NEA_14" selected>NEA_14 — Mid-North-Atlantic Frontal System</option>
-      </select>
-    </div>
+<!-- ================================ EXPLORE ================================ -->
+<section class="page" id="page-explore" data-page="explore" hidden>
 
-    <button type="button" id="btn-global-overview" class="btn-ageless" style="width:100%;">
-      <i class="bi bi-globe2"></i> Global Overview (All EBSAs)
-    </button>
+  <!-- World view -->
+  <div id="world-view" class="explore">
+    <div class="world-head">
+      <h1>Explore the 67 areas</h1>
+      <p>Choose an area on the map, or open a region in the list. <span class="touch-only">Use two fingers to move the map.</span></p>
+      <label class="sr-only" for="search">Search by name or region</label>
+      <input id="search" type="search" placeholder="Search by name or region" autocomplete="off">
+      <fieldset class="filters">
+        <legend class="sr-only">Show areas by outlook</legend>
+        <label><input type="checkbox" value="stable" checked><span><i class="dot stable"></i>Stable <b>23</b></span></label>
+        <label><input type="checkbox" value="changing" checked><span><i class="dot changing"></i>Changing <b>34</b></span></label>
+        <label><input type="checkbox" value="lost" checked><span><i class="dot lost"></i>Likely lost <b>10</b></span></label>
+      </fieldset>
+    </div>
+    <div class="map-area">
+      <div id="map-world" class="map" role="region" aria-label="World map of the 67 areas. The same areas are listed next to the map."></div>
+    </div>
+    <div class="area-list" id="area-list"></div>
   </div>
 
-  <!-- Section 2: Climate Scenario & Decade Slider -->
-  <div class="sidebar-section">
-    <div class="sidebar-section-title">Scenario &amp; Decade</div>
-    <div class="control-group">
-      <label for="scenario-select">Future Scenario (SSP)</label>
-      <select id="scenario-select" class="control-select">
-        <option value="126">SSP1-2.6 (Low Emissions, ~2°C)</option>
-        <option value="245">SSP2-4.5 (Intermediate Emissions)</option>
-        <option value="370" selected>SSP3-7.0 (High Emissions, ~3–4°C)</option>
-        <option value="585">SSP5-8.5 (Very High — Implausible)</option>
-      </select>
+  <!-- One area -->
+  <div id="site-view" class="explore" hidden>
+    <div class="site-head">
+      <a class="back" id="back" href="#explore">All areas</a>
+      <p class="region" id="s-region"></p>
+      <h1 id="s-name" tabindex="-1"></h1>
+      <p class="verdict"><span class="badge" id="s-badge"></span></p>
+      <p id="s-text"></p>
     </div>
 
-    <div class="control-group">
-      <div class="slider-header">
-        <label for="decade-slider" style="margin:0;">Decade beginning</label>
-        <span id="decade-current-badge" class="decade-badge">2090</span>
+    <div class="map-area">
+      <div class="map-toggle" role="group" aria-label="Map period">
+        <button type="button" id="show-base" aria-pressed="false">2010s</button>
+        <button type="button" id="show-future" aria-pressed="true">2090s</button>
       </div>
-      <input
-        type="range"
-        id="decade-slider"
-        class="decade-slider"
-        min="2010"
-        max="2090"
-        step="10"
-        value="2090"
-      />
-      <div class="slider-ticks" id="slider-ticks">
-        <span data-year="2010">2010</span>
-        <span data-year="2030">2030</span>
-        <span data-year="2050">2050</span>
-        <span data-year="2070">2070</span>
-        <span data-year="2090">2090</span>
+      <div class="map-pair" id="map-pair">
+        <figure class="map-a"><figcaption>2010s</figcaption><div id="map-base" class="map" role="region" aria-label="Habitat map for the 2010s"></div></figure>
+        <figure class="map-b"><figcaption id="cap-future">2090s</figcaption><div id="map-future" class="map" role="region" aria-label="Projected habitat map"></div></figure>
       </div>
-      <div class="play-controls">
-        <button type="button" id="btn-play-decade" class="btn-ageless">
-          ▶ Animate
-        </button>
-        <button type="button" id="btn-reset-view" class="btn-ageless">
-          ⟲ Reset
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Section 3: Summary Metrics (Moved from top bar to declutter maps) -->
-  <div class="sidebar-section">
-    <div class="sidebar-section-title">Summary Metrics</div>
-    <div class="sidebar-metric-list">
-      <div class="sidebar-metric-row" title="Modelled environmental similarity (0–1) to the EBSA's 2010 baseline conditions (0 = unsuitable, 1 = optimal)">
-        <div class="sidebar-metric-label">
-          <span>Mean Habitat Suitability</span>
-          <i class="bi bi-info-circle" style="color:#94a3b8;font-size:0.75rem;"></i>
-        </div>
-        <div class="sidebar-metric-val" id="kpi-suitability">—</div>
-      </div>
-
-      <div class="sidebar-metric-row" title="Great-circle distance and direction between the 2010 baseline and projected future habitat centre of gravity (Table S7)">
-        <div class="sidebar-metric-label">
-          <span>Core Habitat Shift</span>
-          <i class="bi bi-info-circle" style="color:#94a3b8;font-size:0.75rem;"></i>
-        </div>
-        <div class="sidebar-metric-val" id="kpi-distance">—</div>
-      </div>
-
-      <div class="sidebar-metric-row" title="Share of all 67 analysed open-water EBSAs retaining at least 50% of their original habitat area (Table S7: Area_above_threshold_innerLR ≥ ln 0.5)">
-        <div class="sidebar-metric-label">
-          <span>Global EBSAs &gt;50% (<span id="kpi-global-decade">2090</span>)</span>
-        </div>
-        <div class="sidebar-metric-val" id="kpi-global-retention">56.7% <span style="font-size:0.76rem;font-weight:600;color:#64748b;">(38 / 67)</span></div>
+      <div class="legend">
+        <div class="scale"><span class="scale-title">Similarity to the area’s original conditions:</span><span>low</span><i aria-hidden="true"><b id="mark"></b></i><span>high</span></div>
+        <div>Colours right of the mark count as habitat</div>
+        <div class="touch-only">Use two fingers to move the map</div>
+        <div class="keys"><span><svg width="22" height="12" aria-hidden="true"><rect x="1.5" y="1.5" width="19" height="9" fill="none" stroke="#d0203f" stroke-width="2.4"/></svg>Area boundary</span></div>
       </div>
     </div>
 
-    <details class="metric-help-details">
-      <summary><i class="bi bi-question-circle"></i> Metric definitions</summary>
-      <p>
-        <strong>Habitat suitability (0–1):</strong> environmental similarity to an EBSA’s 2010 baseline (0 = unsuitable, 1 = optimal).<br/>
-        <strong>Core habitat shift:</strong> distance and direction between the 2010 baseline and projected future habitat centre of gravity (Table S7).
-      </p>
-    </details>
-  </div>
-
-  <!-- Section 4: Display Options (shown only in Interactive Maps when an EBSA is selected) -->
-  <div class="sidebar-section" id="sidebar-display-section" style="display:none;">
-    <div class="sidebar-section-title">Display</div>
-    <div class="control-group">
-      <label for="opacity-slider">
-        <span>Layer Opacity</span>
-        <span id="opacity-val" style="font-size:0.76rem;color:#64748b;">88%</span>
-      </label>
-      <input
-        type="range"
-        id="opacity-slider"
-        class="decade-slider"
-        min="10"
-        max="100"
-        step="5"
-        value="88"
-      />
-    </div>
-
-    <div class="control-group" style="gap:0.35rem;">
-      <label style="font-size:0.79rem;font-weight:500;justify-content:flex-start;gap:0.5rem;cursor:pointer;">
-        <input type="checkbox" id="chk-ebsa-poly" checked />
-        EBSA Boundary (Red)
-      </label>
-    </div>
-  </div>
-</div>
-        <div class="explorer-main">
-          <div class="explorer-tabs-card">
-            <div class="explorer-tabs-header">
-              <ul class="nav nav-tabs" role="tablist">
-                <li class="nav-item" role="presentation"><button class="nav-link active" id="tab-leaflet-btn" data-bs-toggle="tab" data-bs-target="#tab-leaflet-pane" type="button" role="tab">Interactive Maps</button></li>
-                <li class="nav-item" role="presentation"><button class="nav-link" id="tab-traj-btn" data-bs-toggle="tab" data-bs-target="#tab-traj-pane" type="button" role="tab">Trajectories</button></li>
-              </ul>
-            </div>
-            <div class="tab-content explorer-tab-body">
-              <div class="tab-pane fade show active" id="tab-leaflet-pane" role="tabpanel"><div style="display:flex;flex-direction:column;height:100%;width:100%;">
-  <!-- 1. GLOBAL OVERVIEW PANEL (Interactive Leaflet Map of all 67 ABNJ EBSAs) -->
-  <div id="global-overview-panel" class="global-ebsa-selector-card">
-    <div id="map-global" class="leaflet-map-container" style="min-height:460px;"></div>
-    <div class="global-ebsa-status-bar">
-      <div id="global-hover-status">
-        Click any of the <strong>67 ABNJ EBSAs</strong> on the map to inspect its 2010–2090 habitat suitability and centroid shift.
-      </div>
-    </div>
-  </div>
-
-  <!-- 2. DUAL LEAFLET MAP COMPARISON PANEL (Frameless with floating corner pills) -->
-  <div id="dual-map-panel" class="dual-map-grid" style="display:none;flex:1;">
-    <div class="map-panel">
-      <div class="map-floating-pill">
-        2010 Baseline <span class="pill-sub" id="left-map-badge">NEA_14</span>
-      </div>
-      <div id="map-baseline" class="leaflet-map-container"></div>
-    </div>
-
-    <div class="map-panel">
-      <div class="map-floating-pill">
-        <span id="right-map-title">2090 · SSP3-7.0</span> <span class="pill-sub" id="right-map-badge">NEA_14</span>
-      </div>
-      <div id="map-future" class="leaflet-map-container"></div>
-    </div>
-  </div>
-</div></div>
-              <div class="tab-pane fade" id="tab-traj-pane" role="tabpanel"><div style="display:flex;flex-direction:column;gap:0.65rem;height:100%;padding:0.25rem 0.5rem;">
-  <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.5rem;padding-bottom:0.35rem;border-bottom:1px solid #e2e8f0;">
-    <div style="font-size:0.95rem;font-weight:700;color:#0f172a;">
-      <span id="traj-ebsa-label">NEA_14</span> &nbsp;·&nbsp; <span id="traj-decade-label" style="color:#0284c7;">2090 (SSP3-7.0)</span>
-    </div>
-    <span style="font-size:0.78rem;color:#64748b;">
-      Values from manuscript Table S7
-    </span>
-  </div>
-
-  <div style="flex:1;display:flex;align-items:center;justify-content:center;max-width:1020px;margin:0 auto;width:100%;">
-    <svg id="interactive-traj-svg" viewBox="0 0 760 295" style="width:100%;max-height:480px;height:auto;display:block;"></svg>
-  </div>
-</div></div>
-            </div>
-          </div>
+    <div class="site-controls">
+      <fieldset class="scenarios">
+        <legend>Original habitat left inside the boundary<em class="phone-only">, by emissions</em></legend>
+        <label><input type="radio" name="scenario" value="126"><span>Low<em> emissions</em><b id="v-126"></b></span></label>
+        <label><input type="radio" name="scenario" value="245"><span>Medium<em> emissions</em><b id="v-245"></b></span></label>
+        <label><input type="radio" name="scenario" value="370"><span>High<em> emissions</em><b id="v-370"></b></span></label>
+      </fieldset>
+      <div class="time">
+        <label for="decade">Decade <output id="decade-out" for="decade">2090s</output></label>
+        <div class="time-row">
+          <button type="button" id="play" aria-label="Play from the 2010s to the 2090s"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path id="play-icon" d="M2 1l11 6-11 6z" fill="currentColor"/></svg></button>
+          <div class="slider"><input id="decade" type="range" min="2010" max="2090" step="10" value="2090"><div class="ticks" aria-hidden="true"><span>2010s</span><span>2050s</span><span>2090s</span></div></div>
         </div>
       </div>
     </div>
-    <div id="page-publication" class="page-pane"><div style="overflow-y:auto;height:100%;width:100%;">
-  <div class="editorial-container" style="max-width:780px;">
-    <div class="pub-card">
-      <div class="editorial-kicker">Companion Scientific Manuscript</div>
-      <h1 style="font-size:1.55rem;font-weight:800;color:#0f172a;margin:0 0 1rem 0;line-height:1.3;">
-        “Climate change will displace habitats prioritised for marine protected areas in the high seas”
-      </h1>
-      <p style="font-size:0.96rem;line-height:1.65;color:#334155;margin:0 0 1rem 0;">
-        This dashboard is the companion visualization tool for our manuscript:
-      </p>
-      <div class="editorial-callout" style="margin:0 0 1.25rem 0;">
-        <strong>Reddin CJ, et al.</strong> <em>“Climate change will displace habitats prioritised for marine protected areas in the high seas.”</em> (Currently under review).<br/>
-        <strong>Preprint DOI:</strong> <a href="https://doi.org/10.21203/rs.3.rs-10333137/v1" target="_blank" style="color:#0284c7;font-weight:600;">https://doi.org/10.21203/rs.3.rs-10333137/v1</a>
-      </div>
-      <p style="font-size:0.93rem;line-height:1.65;color:#475569;margin:0;">
-        Developed as part of the <a href="https://hifmb.de/research/projects/ageless-project/" target="_blank" style="color:#0284c7;font-weight:600;">AGELESS project</a> at the Helmholtz Institute for Functional Marine Biodiversity at the University of Oldenburg (HIFMB) to support science-based implementation of the UN High Seas Treaty (BBNJ Agreement).
-      </p>
 
-      <hr class="pub-divider" />
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
-        <div>
-          <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#64748b;margin-bottom:0.35rem;">Outreach &amp; Coordination</div>
-          <p style="font-size:0.9rem;color:#334155;line-height:1.6;margin:0;">
-            <strong>Dr. Jan-Claas Dajka</strong><br/>
-            Helmholtz Institute for Functional Marine Biodiversity (HIFMB)<br/>
-            <a href="mailto:jan-claas.dajka@hifmb.de" style="color:#0284c7;font-weight:500;">jan-claas.dajka@hifmb.de</a>
-          </p>
-        </div>
-        <div>
-          <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#64748b;margin-bottom:0.35rem;">Project &amp; Code</div>
-          <p style="font-size:0.9rem;color:#334155;line-height:1.6;margin:0;">
-            <a href="https://hifmb.de/research/projects/ageless-project/" target="_blank" style="color:#0284c7;">hifmb.de/research/projects/ageless-project/</a><br/>
-            <a href="https://github.com/ageless-bbnj/climate-smart-mpas" target="_blank" style="color:#0284c7;">github.com/ageless-bbnj/climate-smart-mpas</a>
-          </p>
-        </div>
-      </div>
-
-      <div class="logo-strip">
-        <img src="assets/img/ageless_logo.png" alt="AGELESS Project" />
-        <img src="assets/img/fona_logo.png" alt="FONA Research for Sustainability" />
-        <img src="assets/img/bmftr_funding_logo.jpg" alt="Federal Ministry of Research, Technology and Space" />
-        <img src="assets/img/un_ocean_decade_logo.png" alt="UN Decade of Ocean Science" />
-      </div>
+    <div class="site-facts">
+      <dl class="facts">
+        <div><dt>Similar habitat in the wider region</dt><dd id="f-wide"></dd></div>
+        <div><dt>Beyond national jurisdiction</dt><dd id="f-abnj"></dd></div>
+      </dl>
+      <h2>Original habitat left over time</h2>
+      <div id="chart" class="chart"></div>
+      <details><summary>Show the numbers</summary><div id="table" class="table-scroll"></div>
+        <p class="small" id="s-meta"></p></details>
+      <p class="small">100% means as much as in the 2010s. These projections are for screening, not for drawing final boundaries. <a href="#study/limits">How to read them</a></p>
     </div>
   </div>
-</div></div>
+</section>
+
+<!-- ================================ BACKGROUND ================================ -->
+<section class="page" id="page-background" data-page="background" hidden>
+  <article class="wrap text">
+    <p class="kicker">Fact sheet of the Biodiversity of the Blue Ocean (BBO) research programme, November 2026</p>
+    <h1>Climate change alters the context for marine biodiversity protection</h1>
+    <p class="lead">Implications for the implementation of the BBNJ Agreement</p>
+
+    <ul class="keypoints">
+      <li><b>Situation</b>Impacts of climate change, such as ocean warming, cause marine biodiversity to shift. This will continue for at least a century.</li>
+      <li><b>Objective</b>Static protection can alleviate some of these impacts. Dynamic, climate-smart area-based management tools (ABMTs) can increase the chance of success in many areas.</li>
+      <li><b>Action</b>Boundaries may need to change to follow biodiversity. No ABMT reduces the need to cut greenhouse gas emissions, which slows habitat loss and species displacement.</li>
+    </ul>
+
+    <div class="row"><div>
+    <h2>Why this matters now</h2>
+    <p>Climate change has become a key threat to marine biodiversity because it changes where species can exist, reorganises ecosystems, and limits whether existing protection measures remain effective over time.<sup>1,2</sup> The redistribution of marine biodiversity is a global phenomenon rather than a site-specific exception (Fig. 1).<sup>3</sup></p>
+    <p>BBO scientists<sup>4</sup> show that climate change also alters habitat conditions in Ecologically or Biologically Significant Marine Areas (EBSAs; Fig. 2), which are likely first candidates for protection in the high seas under the BBNJ Agreement.<sup>5</sup></p>
+    </div>
+    <figure>
+      <a href="assets/img/global_turnover_rcp.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/img/global_turnover_rcp.webp" width="1500" height="1805" alt="Three world maps of species turnover for low, medium and very high emissions. Turnover is highest near the poles and, with very high emissions, across the tropics."></a>
+      <figcaption><b>Figure 1.</b> Projected change in marine species composition (turnover) under three emission pathways, RCP2.6, RCP4.5 and RCP8.5. Blue means little change, red means that most species are replaced. The curves on the right show the number of species lost (red) and gained (blue) by latitude. Source: Hodapp et al. 2023.<sup>3</sup> <span class="enlarge">Select the figure to enlarge it.</span></figcaption>
+    </figure></div>
+
+    <div class="row"><div>
+    <h2>What climate change is doing to biodiversity</h2>
+    <p>Marine species and communities can acclimate, move, or decline in response to environmental changes. Their responses often lag behind the climate, especially for species bound to the seafloor.<sup>1,2</sup></p>
+    <p>Long-term, palaeoecological and contemporary evidence indicates spatially variable change, species loss and gain across latitudes, delayed responses, and unequal extinction risk. Biodiversity change may therefore continue even when climate change slows down or stops.<sup>6,7</sup></p>
+
+    <h2>Climate change impacts in EBSAs</h2>
+    <p>BBO scientists<sup>4</sup> assessed 67 open-water EBSAs and found that the stability of habitat conditions declines sharply with rising greenhouse gas emissions. By the end of the century, 94% of the analysed EBSAs retain at least half of their original habitat under low emissions, but only 78% do so under medium emissions and 57% under high emissions (Fig. 2).</p>
+    <p>The two Arctic EBSAs are especially vulnerable: neither retains its current habitat conditions in any scenario.<sup>4</sup></p>
+    </div>
+    <figure>
+      <a href="assets/img/global_ssp_ebsa_change_3panel.jpg" target="_blank" rel="noopener"><img loading="lazy" src="assets/img/global_ssp_ebsa_change_3panel.jpg" width="684" height="933" alt="Three world maps of the EBSAs for low, medium and high emissions. Colours darken from low to high emissions, most strongly in the Arctic, the Mediterranean and parts of the tropical oceans."></a>
+      <figcaption><b>Figure 2.</b> Projected habitat suitability in the EBSAs at the end of the century under low (A, SSP1-2.6), medium (B, SSP2-4.5) and high emissions (C, SSP3-7.0). Pale colours (towards 1) mean conditions similar to today, dark colours (towards 0) mean that the original conditions are lost. Source: Reddin et al. 2026.<sup>4</sup></figcaption>
+    </figure></div>
+
+    <div class="row"><div>
+    <h2>Implications for protection</h2>
+    <p>Taken together, these findings show that climate mitigation and biodiversity protection cannot be treated separately.<sup>8</sup> Mitigation reduces habitat loss and slows displacement, whereas higher emissions increase the mismatch between fixed protected areas and the biodiversity they were designed to conserve.</p>
+    <p>For the implementation of the BBNJ Agreement, this means building climate change into the design, review and monitoring of protection from the start, with more emphasis on climate-smart, dynamic approaches (Fig. 3).<sup>9</sup></p>
+    </div>
+    <figure>
+      <a href="assets/img/climate_smart_abmt_examples.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/img/climate_smart_abmt_examples.webp" width="1251" height="736" alt="Four designs: a static core with an adaptive buffer, seasonal or mobile closures along a migration path, a dynamic corridor between two protected areas, and a network connected by stepping stones."></a>
+      <figcaption><b>Figure 3.</b> Examples of climate-smart area-based management tools. MPA: marine protected area, MZ: mobile zone, SS: stepping stone. Adapted from Lotze 2021.<sup>9</sup></figcaption>
+    </figure></div>
+
+    <div class="row"><div>
+    <h2>Climate-smart, dynamic tools</h2>
+    <p>Dynamic ABMTs can increase the chance of protection success in many areas.<sup>4</sup> Static protection is still suitable for stable areas, which can serve as climate refugia.<sup>9</sup> Dynamic tools such as seasonal closures and migration corridors are potentially effective for ephemeral features and migratory species.</p>
+    <p>Adaptive networks with stepping stones, corridors and adaptive buffers around protected areas can protect the biodiversity of high-change regions in the long term. As strict protection enhances resilience,<sup>10</sup> fully protected areas are useful where biodiversity is already under high pressure from climate change and other stressors.</p>
+
+    <h2>Types of EBSAs</h2>
+    <p>EBSAs fall into four broad categories (Fig. 4):<sup>11</sup> small and static features such as seamounts (I); large and static ones such as ridges and plateaus (II); temporary ones such as seasonal upwelling or aggregation zones (III); and moving ones such as fronts and gyres (IV).</p>
+    </div>
+    <figure>
+      <a href="assets/img/ebsa_categories_global.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/img/ebsa_categories_global.webp" width="1500" height="833" alt="World map of EBSAs coloured by category. Large static areas are most common; spatially dynamic areas include the Arctic Ocean, the North Pacific Transition Zone and the Sargasso Sea."></a>
+      <figcaption><b>Figure 4.</b> Global distribution of EBSAs by category. The map shows all EBSAs, not only the 67 analysed here. Categories after Dunn et al. 2025.<sup>11</sup></figcaption>
+    </figure></div>
+
+    <h2>References</h2>
+    <ol class="refs">
+      <li>Hillebrand H, et al. (2026). Towards a Broader Perspective on Marine Biodiversity Change. <i>Marine Biodiversity</i> 56(1): 1. <a href="https://doi.org/10.1007/s12526-025-01587-0">doi.org/10.1007/s12526-025-01587-0</a></li>
+      <li>Pinsky ML, et al. (2025). Warming and cooling catalyse widespread temporal turnover in biodiversity. <i>Nature</i> 638, 995–999. <a href="https://doi.org/10.1038/s41586-024-08456-z">doi.org/10.1038/s41586-024-08456-z</a></li>
+      <li>Hodapp D, et al. (2023). Climate change disrupts core habitats of marine species. <i>Global Change Biology</i> 29(12), 3304–3317. <a href="https://doi.org/10.1111/gcb.16612">doi.org/10.1111/gcb.16612</a></li>
+      <li>Reddin C, et al. (2026). Climate change will displace habitats prioritised for marine protected areas in the high seas. Preprint, not peer reviewed. <a href="https://doi.org/10.21203/rs.3.rs-10333137/v1">doi.org/10.21203/rs.3.rs-10333137/v1</a></li>
+      <li>CBD (2026). Ecologically or Biologically Significant Marine Areas (EBSAs). Convention on Biological Diversity. Retrieved 12 August 2026. <a href="https://www.cbd.int/ebsa/">cbd.int/ebsa</a></li>
+      <li>Strack T, et al. (2024). Coherent response of zoo- and phytoplankton assemblages to global warming since the Last Glacial Maximum. <i>Global Ecology and Biogeography</i> 33, e13841. <a href="https://doi.org/10.1111/geb.13841">doi.org/10.1111/geb.13841</a></li>
+      <li>Lewandowska AM, et al. (2020). Scale dependence of temporal biodiversity change in modern and fossil marine plankton. <i>Global Ecology and Biogeography</i> 29, 1008–1019. <a href="https://doi.org/10.1111/geb.13078">doi.org/10.1111/geb.13078</a></li>
+      <li>Pörtner HO, et al. (2023). Overcoming the coupled climate and biodiversity crises and their societal impacts. <i>Science</i> 380, eabl4881. <a href="https://doi.org/10.1126/science.abl4881">doi.org/10.1126/science.abl4881</a></li>
+      <li>Lotze H (2021). Marine biodiversity conservation. <i>Current Biology</i> 31, R1190–R1195. <a href="https://doi.org/10.1016/j.cub.2021.06.084">doi.org/10.1016/j.cub.2021.06.084</a></li>
+      <li>Grorud-Colvert K, et al. (2021). The MPA Guide: A framework to achieve global goals for the ocean. <i>Science</i> 373, eabf0861. <a href="https://doi.org/10.1126/science.abf0861">doi.org/10.1126/science.abf0861</a></li>
+      <li>Dunn DC, et al. (2025). What is an ecologically or biologically significant area? <i>npj Ocean Sustainability</i> 4, 28. <a href="https://doi.org/10.1038/s44183-025-00126-5">doi.org/10.1038/s44183-025-00126-5</a></li>
+    </ol>
+  </article>
+</section>
+
+<!-- ================================ STUDY ================================ -->
+<section class="page" id="page-study" data-page="study" hidden>
+  <article class="wrap text">
+    <h1>About the study</h1>
+    <p>This website accompanies a scientific study by the AGELESS project. The study models the habitat conditions that make each of the 67 areas special today, and projects where these conditions will be found until the end of the century.</p>
+
+    <div class="paper">
+      <p class="status">Preprint, posted 14 August 2026. Under review, not yet peer reviewed.</p>
+      <h2>Climate change will displace habitats prioritised for marine protected areas in the high seas</h2>
+      <p id="citation-authors">Carl Reddin, Ádám Kocsis, Sina Berends, Bernd Blasius, Jan-Claas Dajka, Jan Freund, Helmut Hillebrand, Taranjot Kaur, Wolfgang Kiessling, Michal Kucera, Lukas Meysick, Bernd Siebenhuener, Isaiah Smith, Tonke Strack, Torsten Grothmann, Marina Rillo, Lukas Jonkers</p>
+      <p class="actions"><a class="button" href="https://doi.org/10.21203/rs.3.rs-10333137/v1">Read the preprint</a><button type="button" class="button quiet" id="copy-citation">Copy citation</button></p>
+      <p class="small">Licence: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+    </div>
+
+    <h2 id="limits">What the projections can and cannot tell you</h2>
+    <p>The authors describe the projections as a precautionary screening tool for area-based management, not as final design specifications for individual areas. Keep these points in mind:</p>
+    <ul class="two">
+      <li><b>Habitat means water conditions.</b> The model uses the yearly averages of temperature, salinity and chlorophyll. It does not include seabed features, interactions between species, or how well species can move.</li>
+      <li><b>Real losses may be larger.</b> The projections assume that species can follow their preferred conditions, and they leave out short extreme events such as marine heatwaves.</li>
+      <li><b>The maps are coarse.</b> They are less precise for small areas.</li>
+      <li><b>The future depends on emissions.</b> Compare all three scenarios before drawing conclusions.</li>
+      <li><b>Not all areas are entirely in the high seas.</b> Only about a third of the 67 lie completely beyond national jurisdiction. The others reach into national waters, and some lie there almost entirely. Each area’s page shows its share.</li>
+    </ul>
+
+    <h2 id="terms">Terms used on this website</h2>
+    <dl class="terms two">
+      <div><dt>EBSA</dt><dd>Ecologically or Biologically Significant Marine Area, described under the <a href="https://www.cbd.int/ebsa/">Convention on Biological Diversity</a>. An EBSA is a scientific description and does not protect an area by itself.</dd></div>
+      <div><dt>Original habitat</dt><dd>The water conditions typical of the area in the 2010s.</dd></div>
+      <div><dt>Original habitat left</dt><dd>The part of the area where these conditions are still found, compared with the 2010s. 100% means as much as in the 2010s. A place counts as habitat if its similarity to the original conditions is above a threshold that the model sets for each area (the mark on the colour scale). Values can exceed 100%, because not every part of an area had typical conditions in the 2010s.</dd></div>
+      <div><dt>Similar habitat in the wider region</dt><dd>The same measure, but counting suitable water outside the boundary as well. If it is much higher than the value inside, the habitat has moved rather than disappeared.</dd></div>
+      <div><dt>Colours on the maps</dt><dd>Similarity to the area’s original conditions, from 0 (none) to 1 (very high). In the 2010s the average inside an area is about 0.7, not 1, because conditions vary within each area.</dd></div>
+      <div><dt>Stable, changing, likely lost</dt><dd>Stable: more than 87.5% of the original habitat is left in the 2090s, even with high emissions. Likely lost: less than 10% is left with medium emissions. Changing: all other areas.</dd></div>
+      <div><dt>Low, medium, high emissions</dt><dd>The scenarios SSP1-2.6, SSP2-4.5 and SSP3-7.0. They lead to about 1.8, 2.7 and 3.6 °C of global warming by the end of the century (best estimates of the IPCC, 2021).</dd></div>
+    </dl>
+
+    <div class="row"><div>
+    <h2>Project and funding</h2>
+    <p>AGELESS is a joint research project of the University of Bremen, the University of Oldenburg, Friedrich-Alexander University Erlangen-Nuremberg and the Helmholtz Institute for Functional Marine Biodiversity (HIFMB). It runs from September 2024 to August 2027 and is part of the BBO (Biodiversity of the Blue Ocean) cluster. More on the <a href="https://hifmb.de/research/projects/ageless-project/">project website</a>.</p>
+    <p>Funded by the German Federal Ministry of Research, Technology and Space (BMFTR). Grant number of the University of Oldenburg subproject: 03F0974C. The authors are responsible for the content.</p>
+    </div><div>
+    <h2>Contact</h2>
+    <p>Jan-Claas Dajka, stakeholder coordinator<br>Email: jan-claas.dajka@hifmb.de<br>Phone: +49 471 4831-2563</p>
+    <h2>Data</h2>
+    <p>The values come from the supplementary Table S7 of the preprint. Area names follow the Convention on Biological Diversity; French and Spanish names were translated.</p>
+    <p><a class="button quiet" href="assets/data/ebsa_summary.csv" download>Download the summary table (CSV)</a></p>
+    </div></div>
+  </article>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="logos">
+      <img src="assets/img/ageless_logo.png" alt="AGELESS project" width="72" height="72" loading="lazy">
+      <img src="assets/img/bmftr_funding_logo.jpg" alt="Funded by the German Federal Ministry of Research, Technology and Space" width="180" height="120" loading="lazy">
+      <img src="assets/img/fona_logo.png" alt="FONA, Research for Sustainability" width="138" height="64" loading="lazy">
+      <img src="assets/img/un_ocean_decade_logo.png" alt="United Nations Decade of Ocean Science for Sustainable Development" width="132" height="76" loading="lazy">
+    </div>
+    <p><a href="https://hifmb.de/research/projects/ageless-project/">AGELESS project</a></p>
   </div>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
-<script>
-window.navigateToPage = function(targetId) {
-  document.querySelectorAll("[data-page-target]").forEach(function(l) {
-    l.classList.toggle("active", l.getAttribute("data-page-target") === targetId);
-  });
-  document.querySelectorAll(".page-pane").forEach(function(p) { p.classList.remove("active"); });
-  const targetPane = document.getElementById(targetId);
-  if (targetPane) targetPane.classList.add("active");
-  if (targetId === "page-explorer" && typeof window.invalidateLeafletMaps === "function") {
-    window.invalidateLeafletMaps();
-  }
-  window.dispatchEvent(new Event("resize"));
-};
-document.querySelectorAll("[data-page-target]").forEach(function(link) {
-  link.addEventListener("click", function(e) {
-    e.preventDefault();
-    window.navigateToPage(link.getAttribute("data-page-target"));
-  });
-});
-</script>
-<script>
-// ============================================================================
-// AGELESS Interactive Leaflet, 67-EBSA GeoJSON & Centroid Trajectory Controller
-// ============================================================================
-(function() {
-  const META = window.AGELESS_EBSA_METADATA || {};
-  const GEOJSON = window.AGELESS_EBSAS_GEOJSON || { type: "FeatureCollection", features: [] };
-
-  const SCENARIO_LABELS = {
-    "126": "SSP1-2.6",
-    "245": "SSP2-4.5",
-    "370": "SSP3-7.0",
-    "585": "SSP5-8.5"
-  };
-
-  const SSP_COLORS = {
-    "126": "#10b981",
-    "245": "#0284c7",
-    "370": "#0f172a",
-    "585": "#9333ea"
-  };
-
-  let mapGlobal = null;
-  let mapBaseline = null;
-  let mapFuture = null;
-  let baseImgOverlay = null;
-  let futureImgOverlay = null;
-  let globalGeoLayer = null;
-  let dualGeoLeft = null;
-  let dualGeoRight = null;
-  let centroidGroupBaseline = null;
-  let centroidGroupFuture = null;
-  let isSyncing = false;
-  let playTimer = null;
-
-  // Haversine distance (km) & compass bearing between two [lat, lon] points
-  function haversineKmAndBearing(p1, p2) {
-    const toRad = d => d * Math.PI / 180;
-    const toDeg = r => r * 180 / Math.PI;
-    const lat1 = toRad(p1[0]), lon1 = toRad(p1[1]);
-    const lat2 = toRad(p2[0]), lon2 = toRad(p2[1]);
-    const dLat = lat2 - lat1;
-    const dLon = lon2 - lon1;
-    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
-    const dist = 6371.0 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-
-    const y = Math.sin(dLon) * Math.cos(lat2);
-    const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
-    const brng = (toDeg(Math.atan2(y, x)) + 360) % 360;
-    const dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
-    const dir = dirs[Math.round(brng / 45) % 8];
-    return { dist: Math.round(dist), dir };
-  }
-
-  function formatLatLon(pt) {
-    const latStr = `${Math.abs(pt[0]).toFixed(2)}°${pt[0] >= 0 ? "N" : "S"}`;
-    const lonStr = `${Math.abs(pt[1]).toFixed(2)}°${pt[1] >= 0 ? "E" : "W"}`;
-    return `${latStr}, ${lonStr}`;
-  }
-
-  // Split polyline segments if consecutive points cross the antimeridian (|dlon| > 180)
-  function splitAntimeridianSegments(pts) {
-    if (!pts || pts.length === 0) return [];
-    const segs = [[pts[0]]];
-    for (let i = 1; i < pts.length; i++) {
-      const prev = pts[i - 1];
-      const curr = pts[i];
-      if (Math.abs(curr[1] - prev[1]) > 180) {
-        segs.push([curr]);
-      } else {
-        segs[segs.length - 1].push(curr);
-      }
-    }
-    return segs;
-  }
-
-  function getCentroid(cfg, ssp, decade) {
-    if (!cfg || !cfg.centroids) return cfg ? cfg.center : [0, 0];
-    if (decade === 2010 || !cfg.centroids[ssp] || !cfg.centroids[ssp][String(decade)]) {
-      return (cfg.centroids["0"] && cfg.centroids["0"]["2010"]) ? cfg.centroids["0"]["2010"] : cfg.center;
-    }
-    return cfg.centroids[ssp][String(decade)];
-  }
-
-  function createLegendControl() {
-    const legend = L.control({ position: "bottomright" });
-    legend.onAdd = function() {
-      const div = L.DomUtil.create("div", "viridis-legend");
-      div.innerHTML = `
-        <div style="font-weight:700;margin-bottom:3px;">Habitat<br/>Suitability</div>
-        <div class="viridis-scale-wrap">
-          <div class="viridis-bar"></div>
-          <div class="viridis-labels">
-            <span>1.00</span>
-            <span>0.80</span>
-            <span>0.60</span>
-            <span>0.40</span>
-            <span>0.20</span>
-            <span>0.00</span>
-          </div>
-        </div>
-      `;
-      return div;
-    };
-    return legend;
-  }
-
-  function populateDropdowns() {
-    const regionEl = document.getElementById("region-select");
-    const ebsaEl = document.getElementById("ebsa-select");
-    const codes = Object.keys(META).sort();
-
-    // Regions
-    const regionsSet = new Set();
-    codes.forEach(c => regionsSet.add(META[c].region));
-    const regions = Array.from(regionsSet).sort();
-
-    regionEl.innerHTML = `<option value="GLOBAL" selected>Global Overview (All ${codes.length} ABNJ EBSAs)</option>`;
-    regions.forEach(r => {
-      const opt = document.createElement("option");
-      opt.value = r;
-      opt.textContent = r;
-      regionEl.appendChild(opt);
-    });
-
-    populateEbsaSelect("GLOBAL", "NEA_14");
-  }
-
-  function populateEbsaSelect(selectedRegion, preferredId, includePlaceholder) {
-    const ebsaEl = document.getElementById("ebsa-select");
-    const codes = Object.keys(META).sort();
-    const filtered = selectedRegion === "GLOBAL"
-      ? codes
-      : codes.filter(c => META[c].region === selectedRegion);
-
-    ebsaEl.innerHTML = "";
-    if (includePlaceholder) {
-      const ph = document.createElement("option");
-      ph.value = "";
-      ph.textContent = `— Select an EBSA (${filtered.length} in basin) —`;
-      ebsaEl.appendChild(ph);
-    }
-    filtered.forEach(c => {
-      const m = META[c];
-      const opt = document.createElement("option");
-      opt.value = c;
-      opt.textContent = `${c} — ${m.name}`;
-      ebsaEl.appendChild(opt);
-    });
-
-    if (preferredId && filtered.includes(preferredId)) {
-      ebsaEl.value = preferredId;
-    } else if (includePlaceholder) {
-      ebsaEl.value = "";
-    } else if (filtered.length > 0) {
-      ebsaEl.value = filtered[0];
-    }
-  }
-
-  let activeRegionFilter = "GLOBAL";
-
-  function getGlobalFeatureStyle(feature) {
-    if (activeRegionFilter === "GLOBAL") {
-      return { color: "#0f2942", weight: 1.2, fillColor: "#0284c7", fillOpacity: 0.35 };
-    }
-    const inRegion = feature.properties.workshop === activeRegionFilter;
-    return inRegion
-      ? { color: "#0f2942", weight: 1.8, fillColor: "#0284c7", fillOpacity: 0.55 }
-      : { color: "#94a3b8", weight: 0.8, fillColor: "#94a3b8", fillOpacity: 0.14 };
-  }
-
-  function panGlobalToRegion(reg) {
-    activeRegionFilter = reg;
-    if (globalGeoLayer) {
-      globalGeoLayer.setStyle(getGlobalFeatureStyle);
-    }
-    if (!mapGlobal) return;
-    if (reg === "GLOBAL") {
-      mapGlobal.flyTo([15, 0], 2, { duration: 0.65 });
-      return;
-    }
-
-    const regionEbsas = Object.keys(META).filter(c => META[c].region === reg).map(c => META[c]);
-    if (regionEbsas.length === 0) return;
-
-    // Handle basins crossing the date line (e.g. South Pacific, North Pacific, Arctic)
-    const rawLons = regionEbsas.map(m => m.center[1]);
-    const crossesDateLine = (Math.max(...rawLons) - Math.min(...rawLons) > 180) || reg === "South Pacific" || reg === "North Pacific" || reg === "Arctic";
-    const lons = crossesDateLine ? rawLons.map(l => (l < 0 ? l + 360 : l)) : rawLons;
-    const lats = regionEbsas.map(m => m.center[0]);
-
-    const minLat = Math.max(-75, Math.min(...lats) - 10);
-    const maxLat = Math.min(82, Math.max(...lats) + 10);
-    const minLon = Math.min(...lons) - 12;
-    const maxLon = Math.max(...lons) + 12;
-
-    setTimeout(() => {
-      mapGlobal.invalidateSize();
-      mapGlobal.flyToBounds([[minLat, minLon], [maxLat, maxLon]], { padding: [25, 25], maxZoom: 5, duration: 0.7 });
-    }, 90);
-  }
-
-  function initMaps() {
-    const esriGrayUrl = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}";
-    const esriOceanUrl = "https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}";
-    const tileAttr = "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ, GEBCO, NOAA";
-
-    // Helper to shift GeoJSON longitudes by -360 / 0 / +360 for seamless 360-degree panning
-    function shiftCoords(coords, dx) {
-      if (typeof coords[0] === "number") return [coords[0] + dx, coords[1]];
-      return coords.map(c => shiftCoords(c, dx));
-    }
-    const GEOJSON_WRAPPED = {
-      type: "FeatureCollection",
-      features: [-360, 0, 360].flatMap(dx =>
-        GEOJSON.features.map(f => ({
-          type: "Feature",
-          properties: f.properties,
-          geometry: { type: f.geometry.type, coordinates: shiftCoords(f.geometry.coordinates, dx) }
-        }))
-      )
-    };
-    window._GEOJSON_WRAPPED = GEOJSON_WRAPPED;
-
-    // 1. Global Overview Map
-    mapGlobal = L.map("map-global", {
-      center: [15, 0],
-      zoom: 2,
-      minZoom: 1,
-      maxZoom: 7,
-      worldCopyJump: false
-    });
-    L.tileLayer(esriGrayUrl, { attribution: tileAttr, maxZoom: 16 }).addTo(mapGlobal);
-
-    globalGeoLayer = L.geoJSON(GEOJSON_WRAPPED, {
-      style: getGlobalFeatureStyle,
-      onEachFeature: function(feature, layer) {
-        const p = feature.properties;
-        layer.bindTooltip(`<strong>${p.id}</strong> — ${p.name}<br/><span style="color:#64748b;">${p.workshop}</span>`, { sticky: true });
-        layer.on("mouseover", function() {
-          layer.setStyle({ fillColor: "#e11d48", color: "#e11d48", weight: 2.2, fillOpacity: 0.5 });
-          const st = document.getElementById("global-hover-status");
-          if (st) st.innerHTML = `<strong style="color:#0f2942;">${p.id}</strong> — ${p.name} <span style="color:#0284c7;">(${p.workshop})</span>`;
-        });
-        layer.on("mouseout", function() {
-          globalGeoLayer.resetStyle(layer);
-        });
-        layer.on("click", function() {
-          window.selectEbsaFromGlobal(p.id);
-        });
-      }
-    }).addTo(mapGlobal);
-
-    // 2. Dual Comparison Maps (worldCopyJump: false enables continuous panning across ±180°)
-    const initCfg = META.NEA_14 || { center: [49.5, -36.7], zoom: 3 };
-    mapBaseline = L.map("map-baseline", {
-      center: initCfg.center,
-      zoom: initCfg.zoom,
-      minZoom: 1,
-      maxZoom: 8,
-      worldCopyJump: false
-    });
-    mapFuture = L.map("map-future", {
-      center: initCfg.center,
-      zoom: initCfg.zoom,
-      minZoom: 1,
-      maxZoom: 8,
-      worldCopyJump: false
-    });
-
-    // Dedicated panes above overlayPane (400) so boundaries & centroid markers always render on top of raster overlays
-    [mapBaseline, mapFuture].forEach(function(m) {
-      m.createPane("boundaryPane");
-      m.getPane("boundaryPane").style.zIndex = 450;
-      m.createPane("centroidPane");
-      m.getPane("centroidPane").style.zIndex = 470;
-    });
-
-    const baseGrayLeft = L.tileLayer(esriGrayUrl, { attribution: tileAttr, maxZoom: 16 }).addTo(mapBaseline);
-    const baseOceanLeft = L.tileLayer(esriOceanUrl, { attribution: tileAttr, maxZoom: 13 });
-    const baseGrayRight = L.tileLayer(esriGrayUrl, { attribution: tileAttr, maxZoom: 16 }).addTo(mapFuture);
-    const baseOceanRight = L.tileLayer(esriOceanUrl, { attribution: tileAttr, maxZoom: 13 });
-
-    L.control.layers({ "Light Gray Map": baseGrayLeft, "Ocean Bathymetry": baseOceanLeft }, null, { position: "topleft", collapsed: true }).addTo(mapBaseline);
-    L.control.layers({ "Light Gray Map": baseGrayRight, "Ocean Bathymetry": baseOceanRight }, null, { position: "topleft", collapsed: true }).addTo(mapFuture);
-
-    centroidGroupBaseline = L.layerGroup().addTo(mapBaseline);
-    centroidGroupFuture = L.layerGroup().addTo(mapFuture);
-
-    createLegendControl().addTo(mapBaseline);
-    createLegendControl().addTo(mapFuture);
-
-    function syncMaps(source, target) {
-      source.on("move", function() {
-        if (isSyncing) return;
-        isSyncing = true;
-        target.setView(source.getCenter(), source.getZoom(), { animate: false });
-        isSyncing = false;
-      });
-    }
-    syncMaps(mapBaseline, mapFuture);
-    syncMaps(mapFuture, mapBaseline);
-
-    updateDashboard(true);
-  }
-
-  function updateDisplayOptionsVisibility() {
-    const dispEl = document.getElementById("sidebar-display-section");
-    const dualPanel = document.getElementById("dual-map-panel");
-    const mapTabBtn = document.getElementById("tab-leaflet-btn");
-    if (!dispEl || !dualPanel || !mapTabBtn) return;
-    const isMapTabActive = mapTabBtn.classList.contains("active");
-    const isDualVisible = dualPanel.style.display !== "none";
-    dispEl.style.display = (isMapTabActive && isDualVisible) ? "flex" : "none";
-  }
-
-  function setExplorerViewMode(isGlobal) {
-    const globalPanel = document.getElementById("global-overview-panel");
-    const dualPanel = document.getElementById("dual-map-panel");
-    if (!globalPanel || !dualPanel) return;
-
-    if (isGlobal) {
-      globalPanel.style.display = "flex";
-      dualPanel.style.display = "none";
-      setTimeout(() => { if (mapGlobal) mapGlobal.invalidateSize(); }, 80);
-    } else {
-      globalPanel.style.display = "none";
-      dualPanel.style.display = "grid";
-      window.invalidateLeafletMaps();
-    }
-    updateDisplayOptionsVisibility();
-  }
-
-  function renderDualBoundaries(activeEbsaId, showActiveBoundary) {
-    if (dualGeoLeft) mapBaseline.removeLayer(dualGeoLeft);
-    if (dualGeoRight) mapFuture.removeLayer(dualGeoRight);
-
-    const makeLayer = () => L.geoJSON(window._GEOJSON_WRAPPED || GEOJSON, {
-      pane: "boundaryPane",
-      style: function(feature) {
-        const isSelf = feature.properties.id === activeEbsaId;
-        if (isSelf) {
-          return showActiveBoundary
-            ? { color: "#ff1e1e", weight: 2.5, fillColor: "#ff1e1e", fillOpacity: 0.05 }
-            : { color: "transparent", weight: 0, fillOpacity: 0 };
-        }
-        return { color: "#0284c7", weight: 1.2, dashArray: "4,4", fillColor: "#0284c7", fillOpacity: 0.08 };
-      },
-      onEachFeature: function(feature, layer) {
-        const p = feature.properties;
-        if (p.id !== activeEbsaId) {
-          layer.bindTooltip(`<strong>${p.id}</strong> — ${p.name}<br/><em>Click to switch</em>`, { sticky: true });
-          layer.on("click", () => window.selectEbsaFromGlobal(p.id));
-        } else if (showActiveBoundary) {
-          layer.bindPopup(`<strong>${p.id} — ${p.name}</strong><br/>${p.workshop}`);
-        }
-      }
-    });
-
-    dualGeoLeft = makeLayer().addTo(mapBaseline);
-    dualGeoRight = makeLayer().addTo(mapFuture);
-  }
-
-  function bearingToCompass(deg) {
-    if (deg === null || deg === undefined || isNaN(deg)) return "";
-    const dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
-    return dirs[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
-  }
-
-  function getTableS7Entry(cfg, ssp, decade) {
-    if (!cfg || !cfg.tableS7) return null;
-    if (decade === 2010) {
-      return (cfg.tableS7["0"] && cfg.tableS7["0"]["2010"]) ? cfg.tableS7["0"]["2010"] : null;
-    }
-    return (cfg.tableS7[ssp] && cfg.tableS7[ssp][String(decade)]) ? cfg.tableS7[ssp][String(decade)] : null;
-  }
-
-  function renderTrajectorySvg(cfg, ebsaId, sspId, decade) {
-    const svg = document.getElementById("interactive-traj-svg");
-    const lblEbsa = document.getElementById("traj-ebsa-label");
-    const lblDec = document.getElementById("traj-decade-label");
-    if (!svg || !cfg) return;
-
-    const sspLabel = SCENARIO_LABELS[sspId] || "SSP3-7.0";
-    if (lblEbsa) lblEbsa.textContent = `${ebsaId} — ${cfg.name}`;
-    if (lblDec) lblDec.textContent = `${decade} (${sspLabel})`;
-
-    const c0 = getCentroid(cfg, "0", 2010);
-    const decades = [2010, 2020, 2030, 2040, 2050, 2060, 2070, 2080, 2090];
-    const s7Ssps = ["126", "245", "370"];
-    const allSsps = ["126", "245", "370", "585"];
-
-    // Panel A: Mean Habitat Suitability (Mean_inner from Table S7, 0..1)
-    const suitSeries = {};
-    let sMin = 1.0, sMax = 0.0;
-    s7Ssps.forEach(s => {
-      suitSeries[s] = decades.map(d => {
-        const entry = getTableS7Entry(cfg, s, d);
-        const v = entry ? entry.mean_inner : 0;
-        if (v < sMin) sMin = v;
-        if (v > sMax) sMax = v;
-        return v;
-      });
-    });
-    const aMin = Math.max(0.0, Math.floor(sMin * 10) / 10 - 0.05);
-    const aMax = Math.min(1.0, Math.ceil(sMax * 10) / 10 + 0.05);
-    const aSpan = Math.max(0.2, aMax - aMin);
-
-    // Panel B: Core Habitat Shift Distance (Table S7 DistancefromMod_km, Haversine for 585)
-    let maxDist = 100;
-    const distSeries = {};
-    allSsps.forEach(s => {
-      distSeries[s] = decades.map(d => {
-        const entry = getTableS7Entry(cfg, s, d);
-        let dist = 0;
-        if (entry) {
-          dist = Math.round(entry.dist_km);
-        } else {
-          const pt = getCentroid(cfg, s, d);
-          dist = haversineKmAndBearing(c0, pt).dist;
-        }
-        if (dist > maxDist) maxDist = dist;
-        return dist;
-      });
-    });
-    const bMax = Math.ceil(maxDist / 100) * 100 || 200;
-
-    const yTop = 38, yBot = 240;
-    const xA0 = 55, xA1 = 355;
-    const xB0 = 435, xB1 = 735;
-    const toXA = d => xA0 + ((d - 2010) / 80.0) * (xA1 - xA0);
-    const toYA = v => yBot - ((v - aMin) / aSpan) * (yBot - yTop);
-    const toXB = d => xB0 + ((d - 2010) / 80.0) * (xB1 - xB0);
-    const toYB = v => yBot - (v / bMax) * (yBot - yTop);
-
-    let html = `
-      <!-- Panel A: Mean Habitat Suitability -->
-      <text x="${xA0}" y="22" font-weight="700" font-size="13" fill="#0f172a">(A) Mean Habitat Suitability (Table S7)</text>
-      <line x1="${xA0}" y1="${yTop}" x2="${xA0}" y2="${yBot}" stroke="#334155" stroke-width="1.5"/>
-      <line x1="${xA0}" y1="${yBot}" x2="${xA1}" y2="${yBot}" stroke="#334155" stroke-width="1.5"/>
-    `;
-
-    for (let i = 0; i <= 4; i++) {
-      const val = aMin + (aSpan / 4) * i;
-      const yy = toYA(val);
-      html += `<line x1="${xA0}" y1="${yy}" x2="${xA1}" y2="${yy}" stroke="#e2e8f0" stroke-width="1"/>`;
-      html += `<text x="${xA0 - 8}" y="${yy + 4}" text-anchor="end" font-size="10.5" fill="#475569">${val.toFixed(2)}</text>`;
-    }
-    [2010, 2030, 2050, 2070, 2090].forEach(d => {
-      html += `<text x="${toXA(d)}" y="${yBot + 17}" text-anchor="middle" font-size="10.5" fill="#475569">${d}</text>`;
-    });
-    html += `<text x="${(xA0 + xA1) / 2}" y="${yBot + 38}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e293b">Decade beginning</text>`;
-
-    s7Ssps.forEach(s => {
-      const pts = decades.map((d, idx) => `${toXA(d).toFixed(1)},${toYA(suitSeries[s][idx]).toFixed(1)}`).join(" ");
-      const isSel = s === sspId;
-      html += `<polyline fill="none" stroke="${SSP_COLORS[s]}" stroke-width="${isSel ? 3.4 : 2.0}" stroke-opacity="${isSel ? 1.0 : 0.65}" points="${pts}"/>`;
-    });
-
-    const mxA = toXA(decade);
-    html += `<line x1="${mxA}" y1="${yTop}" x2="${mxA}" y2="${yBot}" stroke="#e11d48" stroke-width="2.0" stroke-dasharray="5,4"/>`;
-    if (suitSeries[sspId]) {
-      const myA = toYA(suitSeries[sspId][decades.indexOf(decade)]);
-      html += `<circle cx="${mxA}" cy="${myA}" r="5.5" fill="#e11d48" stroke="#fff" stroke-width="1.8"/>`;
-    }
-
-    // Panel B: Displacement Distance (km)
-    html += `
-      <text x="${xB0}" y="22" font-weight="700" font-size="13" fill="#0f172a">(B) Core Habitat Shift Distance (km)</text>
-      <line x1="${xB0}" y1="${yTop}" x2="${xB0}" y2="${yBot}" stroke="#334155" stroke-width="1.5"/>
-      <line x1="${xB0}" y1="${yBot}" x2="${xB1}" y2="${yBot}" stroke="#334155" stroke-width="1.5"/>
-    `;
-
-    for (let i = 0; i <= 4; i++) {
-      const val = Math.round((bMax / 4) * i);
-      const yy = toYB(val);
-      html += `<line x1="${xB0}" y1="${yy}" x2="${xB1}" y2="${yy}" stroke="#e2e8f0" stroke-width="1"/>`;
-      html += `<text x="${xB0 - 8}" y="${yy + 4}" text-anchor="end" font-size="10.5" fill="#475569">${val}</text>`;
-    }
-    [2010, 2030, 2050, 2070, 2090].forEach(d => {
-      html += `<text x="${toXB(d)}" y="${yBot + 17}" text-anchor="middle" font-size="10.5" fill="#475569">${d}</text>`;
-    });
-    html += `<text x="${(xB0 + xB1) / 2}" y="${yBot + 38}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e293b">Decade beginning</text>`;
-
-    allSsps.forEach(s => {
-      const pts = decades.map((d, idx) => `${toXB(d).toFixed(1)},${toYB(distSeries[s][idx]).toFixed(1)}`).join(" ");
-      const isSel = s === sspId;
-      html += `<polyline fill="none" stroke="${SSP_COLORS[s]}" stroke-width="${isSel ? 3.4 : 2.0}" stroke-opacity="${isSel ? 1.0 : 0.6}" points="${pts}"/>`;
-    });
-
-    const mxB = toXB(decade);
-    const myB = toYB(distSeries[sspId][decades.indexOf(decade)] || 0);
-    html += `<line x1="${mxB}" y1="${yTop}" x2="${mxB}" y2="${yBot}" stroke="#e11d48" stroke-width="2.0" stroke-dasharray="5,4"/>`;
-    html += `<circle cx="${mxB}" cy="${myB}" r="5.5" fill="#e11d48" stroke="#fff" stroke-width="1.8"/>`;
-
-    // Legend
-    html += `
-      <rect x="446" y="44" width="152" height="76" rx="6" fill="rgba(255,255,255,0.94)" stroke="#cbd5e1"/>
-      <line x1="454" y1="58" x2="476" y2="58" stroke="#10b981" stroke-width="3"/><text x="483" y="61" font-size="10.5" font-weight="600" fill="#1e293b">SSP1-2.6</text>
-      <line x1="454" y1="74" x2="476" y2="74" stroke="#0284c7" stroke-width="3"/><text x="483" y="77" font-size="10.5" font-weight="600" fill="#1e293b">SSP2-4.5</text>
-      <line x1="454" y1="90" x2="476" y2="90" stroke="#0f172a" stroke-width="3"/><text x="483" y="93" font-size="10.5" font-weight="600" fill="#1e293b">SSP3-7.0</text>
-      <line x1="454" y1="106" x2="476" y2="106" stroke="#9333ea" stroke-width="3"/><text x="483" y="109" font-size="10.5" font-weight="600" fill="#1e293b">SSP5-8.5 (Implausible)</text>
-    `;
-
-    svg.innerHTML = html;
-  }
-
-  function updateDashboard(recenterMap) {
-    const ebsaEl = document.getElementById("ebsa-select");
-    const scenarioEl = document.getElementById("scenario-select");
-    const decadeEl = document.getElementById("decade-slider");
-    const opacityEl = document.getElementById("opacity-slider");
-    const chkPoly = document.getElementById("chk-ebsa-poly");
-    const chkCentroid = document.getElementById("chk-centroid-shift");
-
-    const ebsaId = ebsaEl.value;
-    const sspId = scenarioEl.value;
-    const decade = parseInt(decadeEl.value, 10);
-    const maxOpacity = parseInt(opacityEl.value, 10) / 100.0;
-    const cfg = META[ebsaId] || META.NEA_14;
-    if (!cfg) return;
-
-    const sspLabel = SCENARIO_LABELS[sspId] || "SSP3-7.0";
-
-    document.getElementById("decade-current-badge").textContent = decade;
-    document.getElementById("opacity-val").textContent = `${Math.round(maxOpacity * 100)}%`;
-
-    document.getElementById("left-map-badge").textContent = `${ebsaId}`;
-    document.getElementById("right-map-title").textContent = `${decade} · ${sspLabel}`;
-    document.getElementById("right-map-badge").textContent = `${ebsaId}`;
-
-    const c0 = getCentroid(cfg, "0", 2010);
-    const cNow = getCentroid(cfg, sspId, decade);
-    const havShift = haversineKmAndBearing(c0, cNow);
-
-    // Use exact manuscript Table S7 values when available (SSP1-2.6, SSP2-4.5, SSP3-7.0)
-    const s7Base = getTableS7Entry(cfg, "0", 2010);
-    const s7Now = getTableS7Entry(cfg, sspId, decade);
-
-    if (s7Now && s7Base) {
-      const sNow = s7Now.mean_inner;
-      const s2010 = s7Base.mean_inner;
-      const pctChange = s2010 > 0 ? (((sNow - s2010) / s2010) * 100).toFixed(1) : "0.0";
-      const sign = parseFloat(pctChange) > 0 ? "+" : "";
-      document.getElementById("kpi-suitability").innerHTML = decade === 2010
-        ? `${sNow.toFixed(2)} <span style="font-size:0.85rem;font-weight:600;color:#64748b;">(Baseline)</span>`
-        : `${sNow.toFixed(2)} <span style="font-size:0.85rem;font-weight:600;color:${parseFloat(pctChange) < -10 ? '#e11d48' : '#0284c7'};">(${sign}${pctChange}%)</span>`;
-    } else {
-      document.getElementById("kpi-suitability").innerHTML =
-        `N/A <span style="font-size:0.82rem;font-weight:600;color:#9333ea;">(Not in Table S7)</span>`;
-    }
-
-    const shiftDist = s7Now ? Math.round(s7Now.dist_km) : havShift.dist;
-    const shiftDir = (s7Now && s7Now.bearing_deg !== null) ? bearingToCompass(s7Now.bearing_deg) : havShift.dir;
-    const shift = { dist: shiftDist, dir: shiftDir };
-
-    document.getElementById("kpi-distance").innerHTML = decade === 2010
-      ? `0 km <span style="font-size:0.85rem;font-weight:600;color:#64748b;">Baseline</span>`
-      : `${shift.dist} km <span style="font-size:0.85rem;font-weight:600;color:#d97706;">${shift.dir} Shift</span>`;
-
-    // Exact decadal count of EBSAs retaining >=50% original habitat area from Table S7 (Area_above_threshold_innerLR >= ln(0.5))
-    const globalRetentionByDecade = {
-      "126": { 2010: 67, 2020: 67, 2030: 67, 2040: 65, 2050: 62, 2060: 63, 2070: 63, 2080: 62, 2090: 63 },
-      "245": { 2010: 67, 2020: 67, 2030: 65, 2040: 62, 2050: 60, 2060: 56, 2070: 56, 2080: 52, 2090: 52 },
-      "370": { 2010: 67, 2020: 67, 2030: 67, 2040: 63, 2050: 59, 2060: 53, 2070: 50, 2080: 42, 2090: 38 }
-    };
-    const decSpan = document.getElementById("kpi-global-decade");
-    if (decSpan) decSpan.textContent = decade;
-    if (globalRetentionByDecade[sspId] && globalRetentionByDecade[sspId][decade] !== undefined) {
-      const cnt = globalRetentionByDecade[sspId][decade];
-      const pct = ((cnt / 67) * 100).toFixed(1);
-      document.getElementById("kpi-global-retention").innerHTML =
-        `${pct}% <span style="font-size:0.76rem;font-weight:600;color:#64748b;">(${cnt} / 67)</span>`;
-    } else {
-      document.getElementById("kpi-global-retention").innerHTML =
-        `N/A <span style="font-size:0.76rem;font-weight:600;color:#9333ea;">(Not in Table S7)</span>`;
-    }
-
-    if (mapBaseline && mapFuture) {
-      if (recenterMap) {
-        isSyncing = true;
-        mapBaseline.setView(cfg.center, cfg.zoom);
-        mapFuture.setView(cfg.center, cfg.zoom);
-        isSyncing = false;
-      }
-
-      if (baseImgOverlay) mapBaseline.removeLayer(baseImgOverlay);
-      if (futureImgOverlay) mapFuture.removeLayer(futureImgOverlay);
-
-      const modernUrl = `assets/ebsa_overlays/${ebsaId}/modern.webp?v=20261222`;
-      const futureUrl = decade === 2010 ? modernUrl : `assets/ebsa_overlays/${ebsaId}/${sspId}_${decade}.webp?v=20261222`;
-
-      // Render 3 horizontal world copies (-360°, 0°, +360°) for seamless continuous panning across ±180°
-      const makeWrappedOverlay = (url, b, op) => {
-        const grp = L.layerGroup();
-        [-360, 0, 360].forEach(dx => {
-          const shiftedBounds = [[b[0][0], b[0][1] + dx], [b[1][0], b[1][1] + dx]];
-          const ov = L.imageOverlay(url, shiftedBounds, { opacity: op, interactive: false });
-          ov.addTo(grp);
-        });
-        return grp;
-      };
-
-      baseImgOverlay = makeWrappedOverlay(modernUrl, cfg.bounds, maxOpacity).addTo(mapBaseline);
-      futureImgOverlay = makeWrappedOverlay(futureUrl, cfg.bounds, maxOpacity).addTo(mapFuture);
-      baseImgOverlay.eachLayer(l => l.bringToBack());
-      futureImgOverlay.eachLayer(l => l.bringToBack());
-
-      renderDualBoundaries(ebsaId, !chkPoly || chkPoly.checked);
-
-      centroidGroupBaseline.clearLayers();
-      centroidGroupFuture.clearLayers();
-    }
-
-    renderTrajectorySvg(cfg, ebsaId, sspId, decade);
-  }
-
-  window.selectEbsaFromGlobal = function(ebsaId) {
-    const cfg = META[ebsaId];
-    if (!cfg) return;
-    document.getElementById("region-select").value = cfg.region;
-    populateEbsaSelect(cfg.region, ebsaId);
-    setExplorerViewMode(false);
-    updateDashboard(true);
-    setTimeout(function() {
-      if (mapBaseline && mapFuture) {
-        mapBaseline.invalidateSize();
-        mapFuture.invalidateSize();
-        isSyncing = true;
-        mapBaseline.setView(cfg.center, cfg.zoom);
-        mapFuture.setView(cfg.center, cfg.zoom);
-        isSyncing = false;
-      }
-    }, 120);
-  };
-
-  window.invalidateLeafletMaps = function() {
-    if (mapGlobal) setTimeout(() => mapGlobal.invalidateSize(), 80);
-    if (mapBaseline && mapFuture) {
-      setTimeout(function() {
-        mapBaseline.invalidateSize();
-        mapFuture.invalidateSize();
-      }, 100);
-    }
-  };
-
-  document.addEventListener("DOMContentLoaded", function() {
-    populateDropdowns();
-    initMaps();
-
-    const regionEl = document.getElementById("region-select");
-    const ebsaEl = document.getElementById("ebsa-select");
-    const scenarioEl = document.getElementById("scenario-select");
-    const decadeEl = document.getElementById("decade-slider");
-    const opacityEl = document.getElementById("opacity-slider");
-
-    regionEl.addEventListener("change", function() {
-      const reg = regionEl.value;
-      const mapTabBtn = document.getElementById("tab-leaflet-btn");
-      if (mapTabBtn && !mapTabBtn.classList.contains("active")) {
-        mapTabBtn.click();
-      }
-      if (reg === "GLOBAL") {
-        populateEbsaSelect("GLOBAL", ebsaEl.value, false);
-        setExplorerViewMode(true);
-        panGlobalToRegion("GLOBAL");
-        return;
-      }
-      populateEbsaSelect(reg, null, true);
-      setExplorerViewMode(true);
-      panGlobalToRegion(reg);
-    });
-
-    ebsaEl.addEventListener("change", function() {
-      if (!ebsaEl.value) return;
-      const cfg = META[ebsaEl.value];
-      if (cfg && regionEl.value === "GLOBAL") {
-        regionEl.value = cfg.region;
-        populateEbsaSelect(cfg.region, ebsaEl.value, false);
-      }
-      setExplorerViewMode(false);
-      updateDashboard(true);
-    });
-
-    scenarioEl.addEventListener("change", () => updateDashboard(false));
-    decadeEl.addEventListener("input", () => updateDashboard(false));
-    opacityEl.addEventListener("input", () => updateDashboard(false));
-
-    ["chk-ebsa-poly", "chk-centroid-shift"].forEach(function(id) {
-      const el = document.getElementById(id);
-      if (el) el.addEventListener("change", () => updateDashboard(false));
-    });
-
-    document.querySelectorAll("#slider-ticks span").forEach(function(tick) {
-      tick.addEventListener("click", function() {
-        decadeEl.value = tick.getAttribute("data-year");
-        updateDashboard(false);
-      });
-    });
-
-    const playBtn = document.getElementById("btn-play-decade");
-    playBtn.addEventListener("click", function() {
-      if (playTimer) {
-        clearInterval(playTimer);
-        playTimer = null;
-        playBtn.textContent = "▶ Animate";
-      } else {
-        playBtn.textContent = "⏸ Pause";
-        playTimer = setInterval(function() {
-          let nextDecade = parseInt(decadeEl.value, 10) + 10;
-          if (nextDecade > 2090) nextDecade = 2010;
-          decadeEl.value = nextDecade;
-          updateDashboard(false);
-        }, 900);
-      }
-    });
-
-    document.getElementById("btn-reset-view").addEventListener("click", function() {
-      if (playTimer) {
-        clearInterval(playTimer);
-        playTimer = null;
-        playBtn.textContent = "▶ Animate";
-      }
-      decadeEl.value = 2010;
-      updateDashboard(true);
-    });
-
-    const btnGlobal = document.getElementById("btn-global-overview");
-    if (btnGlobal) {
-      btnGlobal.addEventListener("click", function() {
-        regionEl.value = "GLOBAL";
-        populateEbsaSelect("GLOBAL", ebsaEl.value, false);
-        const mapTabBtn = document.getElementById("tab-leaflet-btn");
-        if (mapTabBtn && !mapTabBtn.classList.contains("active")) {
-          mapTabBtn.click();
-        }
-        setExplorerViewMode(true);
-        panGlobalToRegion("GLOBAL");
-      });
-    }
-
-    document.addEventListener("shown.bs.tab", function() {
-      window.invalidateLeafletMaps();
-      updateDisplayOptionsVisibility();
-    });
-    updateDisplayOptionsVisibility();
-  });
-})();
-</script>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+<script src="assets/data/ebsa_data.js?v=20261222e" defer></script>
+<script src="app.js?v=20261222e" defer></script>
 </body>
 </html>
