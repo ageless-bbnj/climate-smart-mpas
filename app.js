@@ -73,11 +73,11 @@
         openWorld(LABEL[parts[1]] ? parts[1] : null);
       }
     }
-    const name = page === "explore" && state.site ? state.site.name : page === "overview" ? "" : document.querySelector(`[data-nav="${page}"]`).textContent;
+    const name = page === "explore" && state.site ? state.site.name : page === "overview" ? "" : page === "legal" ? "Legal notice and privacy" : document.querySelector(`[data-nav="${page}"]`).textContent;
     document.title = (name ? name + " | " : "") + TITLE;
     const anchor = page !== "explore" && parts[1] && $(parts[1]);
-    if (anchor) anchor.scrollIntoView();
-    else if (moved) window.scrollTo({ top: 0, behavior: "instant" });
+    if (anchor) anchor.scrollIntoView({ behavior: "instant" });
+    else if (moved || page === "legal") window.scrollTo({ top: 0, behavior: "instant" });
     if (moved && !first) (page === "explore" && state.site ? $("s-name") : $("main")).focus({ preventScroll: true });
   }
 
@@ -86,6 +86,9 @@
   menu.addEventListener("click", () => menu.setAttribute("aria-expanded", String(nav.classList.toggle("open"))));
   nav.addEventListener("click", (e) => { if (e.target.closest("a")) closeMenu(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
+  document.querySelector(".site-footer").addEventListener("click", (e) => {   // the link of the open page: scroll to it again
+    const a = e.target.closest('a[href^="#"]'); if (a && a.getAttribute("href") === location.hash) route();
+  });
 
   // ---- Map building blocks ------------------------------------------------------
   const COPIES = [-360, 0, 360];                       // the world repeats sideways
