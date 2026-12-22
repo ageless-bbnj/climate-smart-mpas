@@ -111,6 +111,8 @@ main:focus, h1:focus { outline: none; }
 .leaflet-container { font: inherit; }
 .leaflet-tooltip.area-tip { padding: 7px 11px; border: 0; border-radius: 6px; font-size: .9rem; line-height: 1.35; max-width: 260px; white-space: normal; width: max-content; }
 .area-tip b { display: block; }
+.home-button a { display: flex; align-items: center; justify-content: center; }
+.home-button svg { fill: none; stroke: currentColor; stroke-width: 1.8; }
 
 /* One area */
 .site-head { padding: 16px 0 14px; }

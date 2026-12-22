@@ -218,6 +218,37 @@
     const imgs = shifts.map((dx) => L.imageOverlay(url, [[so, w + dx], [n, e + dx]], { alt: "" }).addTo(map));
     return { set: (u) => imgs.forEach((i) => i.setUrl(u)), remove: () => imgs.forEach((i) => i.remove()) };
   }
+  // The other areas as thin outlines; a click opens them with the same scenario and decade.
+  const others = [];                                 // one { id: layer } per map
+  function addOthers(map) {
+    map.createPane("others").style.zIndex = 410;
+    map.createPane("edge").style.zIndex = 420;       // the open area stays on top
+    const touch = matchMedia("(pointer: coarse)").matches, set = {};
+    SITES.forEach((s) => {
+      const all = COPIES.flatMap((dx) => (s.line || s.poly.flat()).map((r) => ring(r, dx)));
+      const draw = (style) => L.polyline(all, Object.assign({ pane: "others", interactive: false }, style));
+      const g = set[s.id] = L.featureGroup([draw({ color: "#0f2942", weight: 2.6, opacity: 0.6 }), draw({ color: "#fff", weight: 1.1 }),
+        draw({ weight: touch ? 22 : 12, opacity: 0, interactive: true })]);       // invisible, but easy to hit
+      const bold = (on) => others.forEach((o) => { const [a, b] = o[s.id].getLayers(); a.setStyle({ weight: on ? 5 : 2.6, opacity: on ? 0.9 : 0.6 }); b.setStyle({ weight: on ? 2.5 : 1.1 }); });
+      g.on("click", () => { bold(false); location.hash = siteHash(s.id); });
+      if (!touch) {
+        g.on("mouseover", () => bold(true)).on("mouseout", () => bold(false));
+        g.bindTooltip(`<b>${s.name}</b>${LABEL[s.outlook]}. Click to open`, { sticky: true, className: "area-tip", direction: "auto" });
+      }
+    });
+    others.push(set);
+  }
+  const HomeButton = L.Control.extend({
+    options: { position: "topright" },
+    onAdd() {
+      const box = L.DomUtil.create("div", "leaflet-bar home-button");
+      box.innerHTML = '<a href="#" role="button" title="Back to the area" aria-label="Back to the area"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="5"/><path d="M10 1v5M10 14v5M1 10h5M14 10h5"/></svg></a>';
+      L.DomEvent.disableClickPropagation(box);
+      L.DomEvent.on(box.firstChild, "click", (e) => { L.DomEvent.preventDefault(e); fit(state.site); });
+      return box;
+    }
+  });
+
   function openSite(s, moved) {
     const changed = state.site !== s;
     state.site = s;
@@ -227,6 +258,8 @@
       baseM = baseMap("map-base"); futureM = baseMap("map-future");
       baseM.setView([0, 0], 2); futureM.setView([0, 0], 2);
       sync(baseM, futureM); sync(futureM, baseM);
+      addOthers(baseM); addOthers(futureM);
+      new HomeButton().addTo(futureM);
     }
     if (changed || moved) {
       if (moved) state.base = false;
@@ -239,9 +272,10 @@
       $("f-abnj").textContent = share(s.abnj) + " of the area";
       $("s-meta").textContent = `Area code ${s.id}, ${s.km2.toLocaleString("en")} km². Official name: ${s.cbd}. Low, medium and high emissions: SSP1-2.6, SSP2-4.5, SSP3-7.0.`;
       drawn.forEach((d) => d.remove());
+      [baseM, futureM].forEach((m, i) => SITES.forEach((o) => { if (o === s) others[i][o.id].remove(); else others[i][o.id].addTo(m); }));
       const edge = (map) => {
         const g = L.layerGroup().addTo(map), k = s.box[3] - s.box[1] > 359 ? COPIES : [0];
-        k.forEach((dx) => { lines(s, dx, { color: "#fff", weight: 5, opacity: 0.9, interactive: false }).addTo(g); lines(s, dx, { color: "#d0203f", weight: 2.5, interactive: false }).addTo(g); });
+        k.forEach((dx) => { lines(s, dx, { pane: "edge", color: "#fff", weight: 5, opacity: 0.9, interactive: false }).addTo(g); lines(s, dx, { pane: "edge", color: "#d0203f", weight: 2.5, interactive: false }).addTo(g); });
         return g;
       };
       const start = mapUrl(s, "245", 2010);
@@ -259,12 +293,14 @@
     const grow = (a, z) => Math.max(0, 12 - (z - a)) / 2, gy = grow(s.box[0], s.box[2]), gx = grow(s.box[1], s.box[3]);
     const b = L.latLngBounds([[s.box[0] - gy, s.box[1] - gx], [s.box[2] + gy, s.box[3] + gx]]);
     syncing = true;
-    const [so, w, n, e] = s.img, mid = (s.box[1] + s.box[3]) / 2, dx = Math.round((mid - (w + e) / 2) / 360) * 360;
-    [baseM, futureM].forEach((m) => m.setMaxBounds(null));
+    const mid = (s.box[1] + s.box[3]) / 2;
+    [baseM, futureM].forEach((m) => { m.setMaxBounds(null); m.setMinZoom(0); });
     const o = { padding: [34, 44], maxZoom: 6, animate: false };
     futureM.fitBounds(b, o); baseM.setView(futureM.getCenter(), futureM.getZoom(), { animate: false });
-    const limit = L.latLngBounds(e - w > 359 ? [[-85, mid - 180], [85, mid + 180]] : [[so, w + dx], [n, e + dx]]).extend(futureM.getBounds());
-    [baseM, futureM].forEach((m) => m.setMaxBounds(limit));   // so that nobody gets lost
+    // The map can be moved around the whole world, and zoomed out until the world fills its height.
+    const limit = L.latLngBounds([[-85, mid - 270], [85, mid + 270]]).extend(futureM.getBounds());
+    const least = Math.min(futureM.getZoom(), Math.ceil(Math.log2(Math.max(256, futureM.getSize().y) / 256) * 4) / 4);
+    [baseM, futureM].forEach((m) => { m.setMinZoom(least); m.setMaxBounds(limit); });
     syncing = false;
   }
 
